@@ -1,6 +1,6 @@
 {
   "name": "enterprise-agent-mesh",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "AGBoss P1 proof: Multi-service A2A, MCP, Ed25519 mesh envelopes, loop detection, and federation blast-radius verification",
   "type": "module",

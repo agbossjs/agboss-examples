@@ -1,6 +1,6 @@
 {
   "name": "cluster-work-stealing",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "AGBoss P1 proof: Distributed cluster work-stealing, 30s SQLite leases, crash recovery, backpressure, and cross-instance cancellation",
   "type": "module",
