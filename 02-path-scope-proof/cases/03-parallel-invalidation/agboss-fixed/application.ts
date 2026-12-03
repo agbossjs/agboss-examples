@@ -1,8 +1,8 @@
-import { Application, EmptyEnvironment } from "@agboss/core";
+import { Application } from "@agboss/core";
 import { SuiteAppBudget } from "../../../src/budgets/suite-app.budget.js";
 import { SuiteExecBudget } from "../../../src/budgets/suite-exec.budget.js";
 import { SuiteTenantBudget } from "../../../src/budgets/suite-tenant.budget.js";
-import { OfflineNoopModelProvider } from "../../../src/model-providers/offline-noop.model-provider.js";
+import { PathScopeProofDatabaseStorage } from "../../../src/storages/path-scope-proof.database-storage.js";
 import { ParallelInvalidationFixedWorkflow } from "../../../src/workflows/parallel-invalidation-fixed/parallel-invalidation-fixed.workflow.js";
 
 export { ComputeLoyaltyAdjustmentAction } from "../../../src/actions/compute-loyalty-adjustment.action.js";
@@ -21,9 +21,8 @@ export { ParallelInvalidationFixedWorkflow } from "../../../src/workflows/parall
 @Application({
   name: "case-03-parallel-invalidation-fixed-application",
   version: "0.1.0",
-  environment: EmptyEnvironment,
   workflows: [ParallelInvalidationFixedWorkflow],
-  providers: [OfflineNoopModelProvider],
+  storage: PathScopeProofDatabaseStorage,
   budgets: [SuiteAppBudget, SuiteTenantBudget, SuiteExecBudget],
 })
 export class ParallelInvalidationFixedApplication {}

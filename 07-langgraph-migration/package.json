@@ -1,6 +1,6 @@
 {
   "name": "langgraph-migration",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "AGBoss P0 showcase: Side-by-side comparison of raw LangGraph (before-langgraph/) vs AGBoss (after-agboss/)",
   "type": "module",
@@ -11,7 +11,7 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/after-agboss/src/support.application.js",
     "dev": "tsx watch after-agboss/src/support.application.ts",
-    "demo": "tsx after-agboss/src/demo.ts",
+    "demo": "tsx after-agboss/src/scripts/demo.ts",
     "check": "agboss check --strict --cassettes && tsc --noEmit && eslint .",
     "lint": "eslint .",
     "test": "vitest run"

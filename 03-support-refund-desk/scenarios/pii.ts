@@ -1,15 +1,11 @@
-import { createApp, PiiKind, PiiRefusedError } from "@agboss/core";
+import "../src/scripts/offline-keys.js";
+import { createApp, PiiKind, PiiError } from "@agboss/core";
+import { LangfuseTracer } from "@agboss/langfuse";
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { resetAuditTrail } from "../src/interceptors/audit.interceptor.js";
-import {
-  getRecordedModelRequests,
-  resetSupportModel,
-} from "../src/model-providers/support-offline.model-provider.js";
-import {
-  getRecordedToolOperations,
-  resetRecordedToolOperations,
-} from "../src/services/order-book.service.js";
+import { getRecordedModelRequests, resetSupportModel } from "../src/model-providers/support-offline.model-provider.js";
+import { getRecordedToolOperations, resetRecordedToolOperations } from "../src/services/order-book.service.js";
 import { setProcessEnv } from "../../scripts/tooling/offline-transports.js";
 import { SupportRefundDeskApplication } from "../src/support-refund-desk.application.js";
 import { SupportRefundWorkflowStart } from "../src/workflows/support-refund/support-refund.workflow-start.js";
@@ -44,7 +40,7 @@ export async function runPiiScenario(): Promise<PiiScenarioResult> {
       {
         tenant: { tenantId: "acme", maxAutoRefundUsd: 500 },
         execution: { locale: "en" },
-        record: true,
+        includeRecord: true,
       },
     );
 
@@ -75,7 +71,7 @@ export async function runPiiScenario(): Promise<PiiScenarioResult> {
       throw new Error("Scenario A (PII Token Roundtrip) assertion failed");
     }
 
-    // 2. Verify raw payment card number is blocked with PiiRefusedError before reaching model/tools
+    // 2. Verify raw payment card number is blocked with PiiError.Refused before reaching model/tools
     let blockedCardRefusalKind = "";
     try {
       await app.execute(
@@ -91,15 +87,15 @@ export async function runPiiScenario(): Promise<PiiScenarioResult> {
         },
       );
     } catch (error) {
-      if (error instanceof PiiRefusedError && error.kind === PiiKind.CardNumber) {
-        blockedCardRefusalKind = error.kind;
+      if (error instanceof PiiError.Refused && error.piiKind === PiiKind.CardNumber.id) {
+        blockedCardRefusalKind = error.piiKind;
       } else {
         throw error;
       }
     }
 
-    if (blockedCardRefusalKind !== PiiKind.CardNumber) {
-      throw new Error("Expected PiiRefusedError for CardNumber");
+    if (blockedCardRefusalKind !== PiiKind.CardNumber.id) {
+      throw new Error("Expected PiiError.Refused for CardNumber");
     }
 
     // 3. Verify Langfuse (@langfuse/langchain + @langfuse/otel) OTel span export & PII masking (#120 AC7)
@@ -140,7 +136,9 @@ export async function runPiiScenario(): Promise<PiiScenarioResult> {
         LANGFUSE_BASE_URL: langfuseBaseUrl,
         LANGFUSE_PROJECT_ID: "proj-support",
       });
-      const tracedApp = await createApp(SupportRefundDeskApplication);
+      const tracer = LangfuseTracer.fromEnv(); // the framework's spans, masked by the PII policies, to the Langfuse the variables name
+      if (tracer === undefined) throw new Error("LANGFUSE_* variables are not set");
+      const tracedApp = await createApp(SupportRefundDeskApplication, { tracerProvider: tracer });
       try {
         const tracedResult = await tracedApp.execute(
           SupportRefundWorkflowStart,

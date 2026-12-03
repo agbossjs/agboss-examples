@@ -1,9 +1,9 @@
 {
   "name": "agboss-examples",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
-  "description": "Executable architecture and reliability proofs for the AGBoss TypeScript AI agent framework — Promise -> Failure Injection -> Reproducible Proof.",
+  "description": "Runnable HarnessDSL harnesses with executable proofs (AGBoss 0.1.1): Promise -> Failure Injection -> Reproducible Proof.",
   "homepage": "https://agboss.dev",
   "repository": {
     "type": "git",

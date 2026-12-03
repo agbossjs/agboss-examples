@@ -1,4 +1,4 @@
-import { Flag, OneOf, Text } from "@agboss/core/dto";
+import { Bool, Enum, Text } from "@agboss/core/dto";
 
 /** Which resume to read. */
 export class ResumeRequest {
@@ -14,11 +14,11 @@ export class ResumeText {
   @Text({ prompt: "the path asked for, when a near match was read instead", optional: true })
   requestedPath?: string;
 
-  @OneOf({ values: ["pdf", "markdown", "text"] })
+  @Enum(["pdf", "markdown", "text"])
   format!: "pdf" | "markdown" | "text";
 
   @Text() text!: string;
 
-  @Flag({ prompt: "true when the text was cut to fit" })
+  @Bool({ prompt: "true when the text was cut to fit" })
   truncated!: boolean;
 }

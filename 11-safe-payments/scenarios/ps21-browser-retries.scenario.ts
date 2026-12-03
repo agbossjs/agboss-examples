@@ -22,7 +22,7 @@ async function outcomeArrived(context: ScenarioContext, chargeId: string, by: st
   if (context.variant === Variant.Wrong)
     await settled(new StubGatewayClient(context.stub.baseUrl).confirm(chargeId));
   const [pauseId] = context.app(1).resolve(OrderBookRepository).awaitedOutcomes("default", payment.orderId);
-  return settled(context.app(1).resume({ pauseId: pauseId ?? "", decision: { approved: true } }, { answeredBy: by }));
+  return settled(context.app(1).resume({ pauseId: pauseId ?? "", decision: { approved: true } }, { actor: { id: by } }));
 }
 
 /**
@@ -42,7 +42,7 @@ export const ps21: PaymentScenario = {
       wrong: { charges: 2, confirms: 2 },
       right: { charges: 1, confirms: 1, lost: 0, orderStatus: "paid", notes: ["pause.closed"] },
       async run(context) {
-        context.mockLlm(SecureCheckoutAgent).thenReturn(
+        context.mockModel(SecureCheckoutAgent).thenReturn(
           // the form submitted twice: two calls in one turn
           callTools(callTool(CreateSecurePaymentTool, payment), callTool(CreateSecurePaymentTool, payment)),
           callTool(ConfirmSecurePaymentTool, payment),

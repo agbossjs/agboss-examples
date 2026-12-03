@@ -1,18 +1,8 @@
-import { secret } from "@agboss/core";
 import { describe, expect, it } from "vitest";
-import { testExecutionContext } from "@agboss/core/testing";
 import { GreenhouseBoards, type FetchJson } from "../src/services/greenhouse-boards.service.js";
 
-/** The application context of the dev environment: the public board API. */
-const { application } = testExecutionContext({
-  application: {
-    environment: {
-      greenhouseApiUrl: "https://boards-api.greenhouse.io",
-      sqlitePath: ":memory:",
-      piiPseudonymKey: secret("PII_PSEUDONYM_KEY"),
-    },
-  },
-}).tenant;
+/** The settings of the dev profile: the public board API. */
+const application = { greenhouseApiUrl: "https://boards-api.greenhouse.io" };
 
 const probeBoard = (board: string, words: readonly string[], fetchJson: FetchJson) =>
   new GreenhouseBoards({ boards: {}, places: {} }, application, fetchJson).probe(board, words);
@@ -23,7 +13,7 @@ import { ScoutAgent } from "../src/agents/scout.agent.js";
 import { MainRouter } from "../src/routers/main.router.js";
 import { ChatWorkflowStart } from "../src/workflow-starts/chat.workflow-start.js";
 import { jobScoutPromptVariables } from "../src/config/prompt-variables.js";
-import { jobSearchConfig, JobSearchSchema } from "../src/config/search.config.js";
+import { jobSearchConfig, JobSearchSchema } from "../src/config/search.js";
 
 const test = testWith(JobScoutApplication);
 
@@ -56,15 +46,15 @@ describe("job-scout search config", () => {
     );
   });
 
-  test("assembled prompts: every variable filled, the rules in place", async ({ app, mockLlm }) => {
+  test("assembled prompts: every variable filled, the rules in place", async ({ app, mockModel }) => {
     // the system prompts the two agents' models are given: what assembly made of them
-    mockLlm(MainRouter).thenReturn(routeTo(ProfilerAgent), routeTo(ScoutAgent));
-    mockLlm(ProfilerAgent).thenReturn(replyWith("brief"));
-    mockLlm(ScoutAgent).thenReturn(replyWith("jobs"));
+    mockModel(MainRouter).thenReturn(routeTo(ProfilerAgent), routeTo(ScoutAgent));
+    mockModel(ProfilerAgent).thenReturn(replyWith("brief"));
+    mockModel(ScoutAgent).thenReturn(replyWith("jobs"));
     await app.execute(ChatWorkflowStart, { text: "propose a brief" });
     await app.execute(ChatWorkflowStart, { text: "search" });
-    const p = systemOf(mockLlm(ProfilerAgent).onlyRequest);
-    const s = systemOf(mockLlm(ScoutAgent).onlyRequest);
+    const p = systemOf(mockModel(ProfilerAgent).onlyRequest);
+    const s = systemOf(mockModel(ScoutAgent).onlyRequest);
     const boards = String(Object.keys(jobSearchConfig.boards).length);
 
     expect(p).not.toContain("{{");

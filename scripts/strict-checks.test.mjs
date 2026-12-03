@@ -41,7 +41,11 @@ describe("#763: every example checks every application strictly, cassettes inclu
       const checked = new Set(
         checks.map((command) => /--application\s+(\S+)/.exec(command)?.[1] ?? pkg.agboss.application),
       );
-      assert.deepEqual([...checked].sort(), applicationsOf(dir).sort(), `${project.name}: the applications its check covers`);
+      assert.deepEqual(
+        [...checked].sort(),
+        applicationsOf(dir).sort(),
+        `${project.name}: the applications its check covers`,
+      );
     });
   }
 });

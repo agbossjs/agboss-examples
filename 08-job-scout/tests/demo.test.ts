@@ -2,26 +2,9 @@ import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  BudgetExceededError,
-  BudgetScope,
-  CostSource,
-  createApp,
-  ExecutionStatus,
-} from "@agboss/core";
-import {
-  createFixtureGreenhouse,
-  DOWN_BOARD,
-  FIXTURE_BOARDS,
-  fixtureBoard,
-} from "../fixtures/offline-greenhouse.js";
-import {
-  CHAT_MODEL,
-  createOfflineOpenRouter,
-  fitOf,
-  latestMessageText,
-  routeOf,
-} from "../fixtures/offline-openrouter.js";
+import { LimitError, BudgetScope, CostSource, createApp, ExecutionStatus } from "@agboss/core";
+import { createFixtureGreenhouse, DOWN_BOARD, FIXTURE_BOARDS, fixtureBoard } from "../fixtures/offline-greenhouse.js";
+import { CHAT_MODEL, createOfflineOpenRouter, fitOf, latestMessageText, routeOf } from "../fixtures/offline-openrouter.js";
 import { serveFetch, type ServedFetch } from "../../scripts/tooling/offline-transports.js";
 import { JobScoutApplication } from "../src/job-scout.application.js";
 import { ChatWorkflowStart } from "../src/workflow-starts/chat.workflow-start.js";
@@ -41,7 +24,7 @@ async function runDemo(
   delete env.AGBOSS_LIVE_DEMO;
   delete env.JOB_SCOUT_DIR;
   try {
-    const { stdout, stderr } = await promisify(execFile)(TSX, ["src/demo.ts", ...args], {
+    const { stdout, stderr } = await promisify(execFile)(TSX, ["src/scripts/demo.ts", ...args], {
       cwd: ROOT,
       env,
       maxBuffer: 10 * 1024 * 1024,
@@ -54,7 +37,7 @@ async function runDemo(
 }
 
 /**
- * The dev environment with an offline key and records in memory (what the demo runs on), the
+ * The dev profile with an offline key and records in memory (what the demo runs on), the
  * scripted OpenRouter served on 127.0.0.1 and reached through `OPENROUTER_BASE_URL` — `createApp`
  * takes the environment from `process.env` and no `providerFetch` (agbossjs/agboss#834). The
  * shortlist MCP server starts in the tests' temp folder; these turns never save to it.
@@ -67,7 +50,7 @@ async function offlineApp(providerFetch: typeof fetch) {
   vi.stubEnv("OPENROUTER_BASE_URL", stub.baseUrl);
   vi.stubEnv("AGBOSS_SQLITE_PATH", ":memory:");
   served.push(stub);
-  return createApp(JobScoutApplication, { env: "dev" });
+  return createApp(JobScoutApplication, { profile: "dev" });
 }
 
 /** The stubs served by this file's apps, closed after each test. */
@@ -170,14 +153,14 @@ describe("the demo's pass in process: the ledger of the search turn", () => {
       });
       expect(search.spend.byCategory.tools).toBeCloseTo(6 * 0.000004, 9);
       expect(search.spend.trace.every((line) => line.costSource === CostSource.Api)).toBe(true);
-      // the turn's model calls in order: the judge (Jev, one "route" decision per job) runs inside
+      // the turn's model calls in order: the judge (Jev, one "fits" decision per job) runs inside
       // the scout's tool call, between the call that asks for the search and the one that answers
       expect(openRouter.calls.slice(6).map((c) => c.about)).toEqual([
         "blocks",
         "route",
         "blocks",
         "scout-agent",
-        ...Array<string>(6).fill("route"),
+        ...Array<string>(6).fill("fits"),
         "scout-agent",
         "blocks",
       ]);
@@ -188,14 +171,14 @@ describe("the demo's pass in process: the ledger of the search turn", () => {
 });
 
 describe("failure injection: the execution budget ($0.10) stops a run whose model costs too much", () => {
-  it("a chat answer reporting $0.20 ends the execution with BudgetExceededError", async () => {
+  it("a chat answer reporting $0.20 ends the execution with LimitError.Budget", async () => {
     const app = await offlineApp(createOfflineOpenRouter({ chatCostUsd: 0.2 }).fetch);
     try {
       const run = app.execute(ChatWorkflowStart, {
         text: `Here is my resume: ${RESUME}. Propose a search brief.`,
       });
 
-      await expect(run).rejects.toBeInstanceOf(BudgetExceededError);
+      await expect(run).rejects.toBeInstanceOf(LimitError.Budget);
       await expect(run).rejects.toMatchObject({ scope: BudgetScope.Execution });
     } finally {
       await app.close();

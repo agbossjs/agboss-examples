@@ -673,7 +673,9 @@ export function fetchLiveRegistryMetadata(version) {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     });
-    return JSON.parse(out);
+    const parsed = JSON.parse(out);
+    // npm 12 prints `npm view <name>@<version> --json` as a one-element array
+    return Array.isArray(parsed) && parsed.length === 1 ? parsed[0] : parsed;
   };
 
   const agbossMeta = fetchJson(["view", `@agboss/core@${version}`, "--json"]);

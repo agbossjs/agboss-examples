@@ -1,4 +1,4 @@
-import { Action, type ActionHandler } from "@agboss/core";
+import { Action, type ActionHandler, type InputOf } from "@agboss/core";
 import { SeatReservationDto } from "../dto/seat-reservation.dto.js";
 
 @Action({
@@ -9,7 +9,8 @@ import { SeatReservationDto } from "../dto/seat-reservation.dto.js";
 export class ReleaseSeatCompensationAction
   implements ActionHandler<ReleaseSeatCompensationAction>
 {
-  async execute(): Promise<void> {
-    // the offline proof holds no airline: releasing the seat is the compensation's declared effect, not a call
+  async execute(input: InputOf<ReleaseSeatCompensationAction>): Promise<void> {
+    // the undo reads the reservation code its action wrote: the compiler checks it is on the path
+    await Promise.resolve(input.reservation.reservationCode);
   }
 }

@@ -1,7 +1,4 @@
-import { OutboundCallRepository, SqliteFencedEffectRepository } from "@agboss/core";
-import { override } from "@agboss/core/testing";
 import { PlainCallPaymentOperations } from "../src/payments/wrong/plain-call.payment-operations.js";
-import { StubGatewayService } from "../src/services/stub-gateway.service.js";
 import { StubLevel } from "../src/stub/stub-gateway.types.js";
 import { CheckoutWorkflowStart } from "../src/workflows/checkout/checkout.workflow-start.js";
 import { orderOf } from "./checkout.js";
@@ -19,15 +16,15 @@ import { outcomeOf, settled, until } from "./outcome.js";
 import { Variant, type PaymentScenario, type ScenarioContext, type ScenarioOutcome } from "./scenario.types.js";
 
 const witnesses = [
-  override(OutboundCallRepository, WitnessOutboundCallRepository),
-  override(SqliteFencedEffectRepository, WitnessFencedEffectRepository),
-  override(StubGatewayService, GatedStubGatewayService),
+  WitnessOutboundCallRepository,
+  WitnessFencedEffectRepository,
+  GatedStubGatewayService,
 ];
 
 /** The calls the order's tree recorded, by the store's own intents (`app.outboundCallsOf`). */
 async function recordedCalls(context: ScenarioContext): Promise<string> {
   const [refusal] = fenceRefusals();
-  if (refusal === undefined) return "calls: tree unknown";
+  if (refusal?.tenantId === undefined || refusal.rootExecutionId === undefined) return "calls: tree unknown";
   const calls = await context.app(1).outboundCallsOf({ tenantId: refusal.tenantId, rootExecutionId: refusal.rootExecutionId });
   return `calls: ${calls.map((call) => `${call.name} ${call.status}`).join(", ") || "none"}`;
 }
@@ -49,7 +46,7 @@ async function cancelMidFlight(context: ScenarioContext, point: string, orderId:
   const { cancelled } = await b.cancel(threadId);
   letGo();
   const ended = await run;
-  const refused = fenceRefusals().map((refusal) => `${refusal.store} ${refusal.effect}: ${refusal.code}`);
+  const refused = fenceRefusals().map((refusal) => `${refusal.store} ${refusal.effect ?? "?"}: ${refusal.code}`);
   const stubRequests = context.stub.requests.filter((request) => request.operation === "charge").length;
   return outcomeOf(context, "cancel-fence", point, [order.orderId], [
     `cancel: ${String(cancelled)}`,
@@ -63,7 +60,7 @@ async function cancelMidFlight(context: ScenarioContext, point: string, orderId:
 /**
  * A cancel arrives while a payment step is in flight (#909, ADR-0030). The cancel is a durable mark
  * on the fencing store: once `app.cancel` has resolved, no fenced effect starts or commits and no
- * outbound call is recorded or sent for the tree — the write throws `ExecutionCancelFencedError`
+ * outbound call is recorded or sent for the tree — the write throws `ExecutionError.CancelFenced`
  * (`execution.cancelled.fenced`), never at the holder's next renewal. A send already claimed is the
  * one named exception: it may still be answered and recorded.
  *
@@ -81,7 +78,7 @@ export const cancelFence: PaymentScenario = {
       row: "cancel before the intent",
       level: StubLevel.Full,
       wrongOperations: PlainCallPaymentOperations,
-      overrides: witnesses,
+      services: witnesses,
       wrong: { charges: 1, lost: 2500 },
       right: {
         charges: 0,
@@ -99,7 +96,7 @@ export const cancelFence: PaymentScenario = {
     {
       row: "cancel after the send is claimed",
       level: StubLevel.Full,
-      overrides: witnesses,
+      services: witnesses,
       right: {
         charges: 1,
         refunds: 0,

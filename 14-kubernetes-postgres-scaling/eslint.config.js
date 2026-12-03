@@ -13,7 +13,8 @@ export default tseslint.config(
     },
     rules: {
       "@typescript-eslint/no-extraneous-class": ["error", { allowWithDecorator: true }],
-      // an object literal where a DTO class is the parameter type is the documented call shape: execute(Start, { text })
+      // typescript-eslint 8.73 added it to strictTypeChecked: an object literal where a DTO class (or a class the framework types) is the
+      // parameter type is the documented call shape
       "@typescript-eslint/no-unsafe-class-instance-assignment": "off",
     },
   },
@@ -21,7 +22,7 @@ export default tseslint.config(
     files: ["src/**/*.ts"],
     // the stub is the other system (not an AGBoss component, on real time); the demo and the load
     // generator are scripts around the app
-    ignores: ["src/**/*.test.ts", "src/demo.ts", "src/load.ts", "src/stub/**"],
+    ignores: ["src/**/*.test.ts", "src/scripts/**", "src/stub/**"],
     plugins: { agboss: agbossPlugin },
     rules: { "agboss/no-component-state": "error", "agboss/no-direct-time": "error" },
   },

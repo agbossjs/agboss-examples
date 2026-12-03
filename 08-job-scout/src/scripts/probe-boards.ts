@@ -1,9 +1,10 @@
 import { parseArgs } from "node:util";
+import { PUBLIC_GREENHOUSE_API_URL } from "../job-scout.env.js";
 import { fetchJsonOverHttp, probeBoard } from "../services/greenhouse-boards.service.js";
-import { jobSearchConfig } from "../config/search.config.js";
+import { jobSearchConfig } from "../config/search.js";
 
 // npm run job-scout:probe -- --place <place> <board token> …
-// Which Greenhouse boards have live jobs in a place; prints lines to paste into search.config.ts.
+// Which Greenhouse boards have live jobs in a place; prints lines to paste into search.ts.
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { place: { type: "string" } },
@@ -13,8 +14,8 @@ if (place === "" || positionals.length === 0) {
   process.stderr.write("usage: npm run job-scout:probe -- --place <place> <board token> …\n");
   process.exit(1);
 }
-// the public board API, as in dev.environment.ts (the probe runs outside the app)
-const api = { greenhouseApiUrl: "https://boards-api.greenhouse.io", fetchJson: fetchJsonOverHttp };
+// the public board API, as in `config/dev.config.ts` (the probe runs outside the app)
+const api = { greenhouseApiUrl: PUBLIC_GREENHOUSE_API_URL, fetchJson: fetchJsonOverHttp };
 const words = jobSearchConfig.places[place] ?? [place];
 const results = await Promise.all(
   positionals.map((board) => probeBoard(api, board.toLowerCase(), words)),
@@ -28,6 +29,6 @@ for (const r of found)
     `${r.board}\t${String(r.jobs)} jobs\t${String(r.inPlace)} in ${place}\t${r.company}\n`,
   );
 for (const r of results) if ("error" in r) process.stdout.write(`${r.board}\tfailed: ${r.error}\n`);
-process.stdout.write(`\nboards with jobs in ${place} — paste into search.config.ts:\n`);
+process.stdout.write(`\nboards with jobs in ${place} — paste into search.ts:\n`);
 for (const r of found.filter((x) => x.inPlace > 0))
   process.stdout.write(`    ${r.board}: ${JSON.stringify(r.company)},\n`);

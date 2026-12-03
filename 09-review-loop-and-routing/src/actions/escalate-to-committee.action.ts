@@ -6,7 +6,7 @@ import { MemoChangesRequestedDto } from "../dto/memo-changes-requested.dto.js";
 
 /**
  * Hands an application the review loop could not settle to the credit committee — code, no
- * model. Reached from `.onError(VisitsLimitExceededError, …)` when the editor's visits are spent:
+ * model. Reached from `.onError(LimitError.Visits, …)` when the editor's visits are spent:
  * it reads what the path holds at that moment — the newest memo and the open request.
  */
 @Action({
@@ -21,11 +21,11 @@ import { MemoChangesRequestedDto } from "../dto/memo-changes-requested.dto.js";
 })
 export class EscalateToCommitteeAction implements ActionHandler<EscalateToCommitteeAction> {
   execute(input: InputOf<EscalateToCommitteeAction>): Promise<OutputOf<EscalateToCommitteeAction>> {
-    const memo = input.memo.value;
+    const memo = input.memo;
     return Promise.resolve({
-      applicantName: input.application.value.applicantName,
+      applicantName: input.application.applicantName,
       lastMemo: memo.text,
-      openRequest: input.changes.value.notes,
+      openRequest: input.changes.notes,
       recommendedLimitUsd: memo.recommendedLimitUsd,
     });
   }

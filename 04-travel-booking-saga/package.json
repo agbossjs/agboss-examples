@@ -1,6 +1,6 @@
 {
   "name": "travel-booking-saga",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "AGBoss P0 Proof — Transaction compensation, interruption, SQLite recovery, idempotency, 2-of-3 quorum, and closed approval messages (onPauseClosed)",
   "type": "module",
@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "check": "agboss check --strict --cassettes && npm run typecheck && npm run lint",
     "test": "vitest run",
-    "demo": "tsx src/demo.ts"
+    "demo": "tsx src/scripts/demo.ts"
   },
   "dependencies": {
     "@agboss/core": "^0.1.1"

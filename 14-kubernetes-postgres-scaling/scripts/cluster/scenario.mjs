@@ -480,7 +480,7 @@ try {
       );
       const ran = tree.auditLog.find(
         (event) =>
-          event.kind === "fenced-effect" &&
+          event.kind === "idempotency-run" &&
           event.executionId === frozen.executionId &&
           event.outcome === "ran",
       );
@@ -501,7 +501,7 @@ try {
   const zombieEvents = async () =>
     (await treeOf(frozen.rootExecutionId)).auditLog.filter(
       (event) =>
-        event.kind === "fenced-effect" &&
+        event.kind === "idempotency-run" &&
         event.executionId === frozen.executionId &&
         event.holderInstanceId === frozen.instanceId,
     );
