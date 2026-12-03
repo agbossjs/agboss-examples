@@ -10,6 +10,7 @@ export class ReleaseSeatCompensationAction
   implements ActionHandler<ReleaseSeatCompensationAction>
 {
   async execute(input: InputOf<ReleaseSeatCompensationAction>): Promise<void> {
-    void input.reservation.reservationCode;
+    // the undo reads the reservation code its action wrote: the compiler checks it is on the path
+    await Promise.resolve(input.reservation.reservationCode);
   }
 }

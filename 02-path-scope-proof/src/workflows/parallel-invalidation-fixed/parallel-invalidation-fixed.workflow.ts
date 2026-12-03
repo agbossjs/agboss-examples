@@ -3,11 +3,6 @@ import { ComputeLoyaltyAdjustmentAction } from "../../actions/compute-loyalty-ad
 import { ComputeTaxBranchBAction } from "../../actions/compute-tax-branch-b.action.js";
 import { InitialQuoteAction } from "../../actions/initial-quote.action.js";
 import { ReconcileInvoiceAction } from "../../actions/reconcile-invoice.action.js";
-import { CartRequestDto } from "../../dto/cart-request.dto.js";
-import { FinalInvoiceDto } from "../../dto/final-invoice.dto.js";
-import { LoyaltyAdjustmentDto } from "../../dto/loyalty-adjustment.dto.js";
-import { PricingQuoteDto } from "../../dto/pricing-quote.dto.js";
-import { TaxCalculationDto } from "../../dto/tax-calculation.dto.js";
 import { ParallelInvalidationFixedFinish } from "./parallel-invalidation-fixed.workflow-finish.js";
 import { ParallelInvalidationFixedStart } from "./parallel-invalidation-fixed.workflow-start.js";
 
