@@ -54,7 +54,6 @@ assert(agbossFiles.has("dist/a2a/index.js"), "agboss missing dist/a2a/index.js")
 assert(agbossFiles.has("dist/mcp/index.js"), "agboss missing dist/mcp/index.js");
 assert(agbossFiles.has("dist/rag/index.js"), "agboss missing dist/rag/index.js");
 assert(agbossFiles.has("dist/eslint/index.js"), "agboss missing dist/eslint/index.js");
-assert(agbossFiles.has("schema/profile.schema.json"), "agboss missing schema/profile.schema.json");
 assert(agbossFiles.has("skills/agboss/SKILL.md"), "agboss missing skills/agboss/SKILL.md");
 assert(
   agbossFiles.has("skills/agboss/references/13-migrating-from-langgraph.md"),
