@@ -1,18 +1,18 @@
 {
   "repository": "agbossjs/agboss",
   "branch": "main",
-  "frameworkSha": "54ddbe2599beccf64cd895ea3c393c9ada710ffd",
+  "frameworkSha": "af1db00aa9bcb0b5d2b8046f51ae83ad05c6a3fe",
   "version": "0.1.1",
   "postgres": {
     "repository": "agbossjs/postgres",
-    "sha": "b67d9534d5d4bf0eb9741349a13d430de50f3e7d"
+    "sha": "d9ebd32747ff24c4f90491510d257b7c21e06ba3"
   },
   "mongodb": {
     "repository": "agbossjs/mongodb",
-    "sha": "23e3cc1ca32d8ed5a81ceb8efced5d95a9ded2ba"
+    "sha": "344a3e0e9765632864111e7259b6b72ade2ff889"
   },
   "redis": {
     "repository": "agbossjs/redis",
-    "sha": "a64ebb7c87562f741cd11457bb48336f1a038fe6"
+    "sha": "6a349e24cec4e465489fef93eb008905e5ebc35b"
   }
 }
