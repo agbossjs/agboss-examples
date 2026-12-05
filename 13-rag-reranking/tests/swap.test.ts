@@ -27,7 +27,9 @@ const test = testWith(HandbookApplication, { allowNetwork: ["127.0.0.1"] });
 class HandbookRagOnTheLlmReranker extends HandbookSearch {}
 
 test("the same handbook, reranked by Cohere or by the LLM reranker: the answer first either way", async () => {
-  const cohere = await testUnit(HandbookRag)("When does a new engineer join on-call?");
+  const cohere = await testUnit(HandbookRag, { allowNetwork: ["127.0.0.1"] })(
+    "When does a new engineer join on-call?",
+  );
   // the LLM reranker's model names candidate 27 first (scripted: no model is called)
   const llm = await testUnit(HandbookRagOnTheLlmReranker, { model: replyWith('{"ranking":[27]}') })(
     "When does a new engineer join on-call?",

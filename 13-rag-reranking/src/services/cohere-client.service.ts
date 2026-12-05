@@ -13,14 +13,15 @@ export const cohereEnv = defineEnv({
 });
 
 /**
- * Cohere's official client, made once from `cohereEnv`. No AGBoss wrapper around it.
+ * Cohere's official client, configured from `cohereEnv`. No AGBoss wrapper around it.
  */
-@Injectable({ deps: [cohereEnv] })
+@Injectable({ effect: "reads", deps: [cohereEnv] })
 export class CohereClientService {
-  readonly client: CohereClientV2;
+  constructor(readonly settings?: InferEnv<typeof cohereEnv>) {}
 
-  constructor({ apiKey, baseUrl }: InferEnv<typeof cohereEnv>) {
-    this.client = new CohereClientV2({
+  get client(): CohereClientV2 {
+    const { apiKey, baseUrl } = this.settings ?? {};
+    return new CohereClientV2({
       token: apiKey?.reveal() ?? "offline-stub",
       ...(baseUrl === undefined ? {} : { baseUrl }),
       // the reranker's own failure policy decides; one retry of the SDK's own is enough

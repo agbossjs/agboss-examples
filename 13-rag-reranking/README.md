@@ -81,10 +81,23 @@ src/offline/offline-openrouter.ts        the demo's scripted OpenRouter wire
 - **A live run** (optional, your keys): `COHERE_API_KEY=… OPENROUTER_API_KEY=… PII_PSEUDONYM_KEY=… npx agboss run --start
   briefing-workflow-start "When does a new engineer join on-call?"` on the `dev` environment.
 
-## The 0.1.1 shape of this example
+## The 0.1.2 shape of this example
 
 - The knowledge base is a `RagSource` (`HandbookSearch`: `protected override retrieve`) declared `@Rag({ scope: RagScope.Tenant, topK, reranker })`;
-  the rerankers are `@RagReranker` classes carrying their `candidates` and `onFailure`; the agent that searched in "tool mode" now has an ordinary
-  `@Tool` (`SearchHandbookTool`) over `HandbookRag.search`, and the briefing agent reads it as its context (`rag: [HandbookRag]`).
-- Cohere's key and address are `defineEnv` references (`cohereEnv`); OpenRouter is a driver provider and the application's `modelProvider`;
-  the rows are `HandbookDatabaseStorage`; the application declares no `defineEnv` of its own.
+  the rerankers are `@RagReranker` classes carrying their `candidates` and `onFailure`; the agent that searched in "tool mode" has an ordinary
+  `@Tool({ effect: "read-only" })` (`SearchHandbookTool`) over `HandbookRag.search`, and the briefing agent reads it as its context (`rag: [HandbookRag]`).
+- `CohereClientService` (`@Injectable({ effect: "reads" })`) builds `CohereClientV2` statelessly from `cohereEnv`; `OpenRouterModelProvider` declares `maxStreamDuration: minutes(5)` and `HandbookApplication` declares `defaults: { models: { maxTokens: 2048 } }`.
+
+## 5. Policy Signing (Day-0 Dormant Hardware Mode)
+
+`gates.yaml` ships with `signing: { mode: hardware }` dormant until a signer registry is initialized. No `signers.jsonl` is committed in this example so `agboss gate check pull-request --cassettes` runs offline out of the box.
+
+To activate hardware-backed policy signing on your fork:
+
+```bash
+# Enroll the initial hardware-backed signer key (Touch ID / YubiKey / SSH sk-* key)
+npx agboss signers init
+
+# Re-enroll or clear local signer state while iterating before the first protected merge
+npx agboss signers reset
+```
