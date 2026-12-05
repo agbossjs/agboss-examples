@@ -23,6 +23,7 @@
 - `tests/` — Mirrors `src/`:
   - [`tests/actions/partition-batch.action.test.ts`](./tests/actions/partition-batch.action.test.ts)
   - [`tests/actions/commit-chunk-effect.action.test.ts`](./tests/actions/commit-chunk-effect.action.test.ts)
+  - [`tests/agents/cluster-agents.agent.test.ts`](./tests/agents/cluster-agents.agent.test.ts)
   - [`tests/health-checks/storage-cluster.health-check.test.ts`](./tests/health-checks/storage-cluster.health-check.test.ts)
   - [`tests/workflows/coordinator/coordinator.workflow.test.ts`](./tests/workflows/coordinator/coordinator.workflow.test.ts) (including `studioOf` from `@agboss/core/testing` + `getGraphAsync({ xray: true })` subgraph & recursive-workflow verification; skipped on 0.1.1, see below)
 
@@ -38,8 +39,20 @@ npm run demo    # Run deterministic offline cluster demo
 
 The tests in this example (`testWith(ClusterWorkStealingApplication, { instances: 2 })`) verify two application instances coordinating over a shared local SQLite WAL file (`SqliteExecutionLeaseRepository`, `SqliteChildExecutionQueueRepository`, `SqliteCheckpointSaver`, `SqlitePausedExecutionRepository`) on a single machine. For multi-host distributed deployments across separate machines or pods without shared local disk, applications must provide repository implementations backed by a networked transactional store (such as PostgreSQL or Redis) that satisfy the same AGBoss repository contracts.
 
-## The 0.1.1 shape of this example
+## 5. Signing & Gates Walkthrough (Day-0 `gates.yaml`)
 
+This example ships with a Day-0 `gates.yaml` (`signing: { mode: hardware }`) and uninitialized signing (`signers.jsonl` and `eval-suites/baselines/` are absent so clones run cleanly without hardware keys). To initialize hardware-backed signing on your own fork:
+
+```bash
+npx agboss signers init
+npx agboss eval approve
+```
+
+If you lose your hardware key or fork this project, reset local trust artifacts (`signers.jsonl`, `eval-suites/approvals.jsonl`, `eval-suites/baselines/` or `npx agboss signers reset` on an initialized fork) and re-run `npx agboss signers init`.
+
+## The 0.1.2 shape of this example
+
+- Every `@Action`, `@Tool`, and stateful `@Injectable` (`ChunkLedgerRepository` with `effect: "writes-db"`) declares its `effect` (`#1459`), `CommitChunkEffectAction` declares `effect: "idempotent"` and commits inside `Idempotency.runOnce`, and explicit `timeout`, `maxTokens`, and `maxStreamDuration` bounds are configured (`#1462`).
 - Every instance shares one SQLite file: `ClusterDatabaseStorage` (`@DatabaseStorage`, `SqliteDriver({ path: SQLITE_PATH })`)
   builds the leases, the child queue, the pauses and the fenced-effect store; its idempotency and PII keys are read through `defineEnv`.
   The multi-instance tests give each test a file of its own (`tests/support/instances-file.ts` sets `SQLITE_PATH`).

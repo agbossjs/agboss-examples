@@ -8,11 +8,12 @@
     "application": "src/cluster-work-stealing.application.ts"
   },
   "scripts": {
+    "postinstall": "agboss check --sync-only",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/cluster-work-stealing.application.js",
     "dev": "tsx watch src/cluster-work-stealing.application.ts",
     "demo": "tsx src/scripts/demo.ts",
-    "check": "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+    "check": "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     "lint": "eslint .",
     "test": "vitest run"
   },

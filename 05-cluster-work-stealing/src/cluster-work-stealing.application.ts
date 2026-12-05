@@ -43,6 +43,10 @@ import { RecursiveDecomposerWorkflow } from "./workflows/recursive-decomposer/re
   ],
   retention: { executionRecords: hours(24 * 30), pauseRecords: hours(24) },
   executionLimits: { maxConcurrentSteps: 2, shutdownTimeout: seconds(15) },
+  defaults: {
+    actions: { timeout: seconds(15) },
+    models: { maxTokens: 1024 },
+  },
 })
 export class ClusterWorkStealingApplication {}
 

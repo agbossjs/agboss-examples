@@ -7,6 +7,7 @@ import { ChunkResultDto } from "../dto/chunk-result.dto.js";
 @Action({
   name: "aggregate-batch-results-action",
   description: "Aggregates the results from all distributed child chunk executions",
+  effect: "read-only",
   input: {
     request: BatchJobRequestDto,
     outcomes: listOf(ChunkResultDto, ChunkFailedDto),

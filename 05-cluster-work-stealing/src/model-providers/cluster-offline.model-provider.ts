@@ -6,6 +6,7 @@ import { ClusterOfflineTransport } from "../../../scripts/tooling/offline-transp
   name: "cluster-offline-model-provider",
   description: "Deterministic offline model provider for cluster worker and shard agents",
   timeout: seconds(30),
+  maxStreamDuration: minutes(2),
   cost: ModelCost.fromResponse(),
   circuitBreakerPolicy: CircuitBreakerPolicy.fixed({
     failureThreshold: 5,

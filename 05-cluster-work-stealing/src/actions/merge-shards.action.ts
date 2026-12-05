@@ -6,6 +6,7 @@ import { DecomposedLeafDto } from "../dto/decomposed-leaf.dto.js";
 @Action({
   name: "merge-shards-action",
   description: "Merges child shard reports into a single parent report",
+  effect: "read-only",
   input: {
     node: DecomposeNodeDto,
     children: listOf(DecomposedLeafDto, DecomposeFailedDto),

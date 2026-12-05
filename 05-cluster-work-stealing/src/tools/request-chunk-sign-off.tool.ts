@@ -7,6 +7,7 @@ import { ChunkTaskDto } from "../dto/chunk-task.dto.js";
 @Tool({
   name: "request-chunk-sign-off-tool",
   description: "Requests operator sign-off for a high-risk chunk before completion",
+  effect: "read-only",
   input: ChunkTaskDto,
   output: ChunkDraftDto,
   timeout: seconds(15),
