@@ -59,10 +59,20 @@ must be the router's routes.
 
 ```bash
 npm install
-npm run check     # agboss check + tsc + eslint (also syncs .agents/skills/agboss)
+npm run check     # agboss check + agboss gate check --cassettes + tsc + eslint
 npm test          # every route, verdict and the loop's limits, models scripted, $0
 npm run demo      # offline: no network, no key
 npm run demo:live # real models through OpenRouter (OPENROUTER_API_KEY), a fraction of a cent
+```
+
+### Day-0 Hardware-Key Signing (`gates.yaml`)
+
+`gates.yaml` configures `signing: { mode: hardware }` and remains dormant while `signers.jsonl` is absent, so `agboss gate check pull-request --cassettes` runs out of the box after clone. When ready to turn on hardware-key baseline signing:
+
+```bash
+npx agboss signers init      # Enroll your YubiKey / Secure Enclave / TPM signer into signers.jsonl
+# Before signers.jsonl is pushed, you can discard a local enrollment with:
+rm -f signers.jsonl          # (or `npx agboss signers reset` once available)
 ```
 
 `npm run demo` prints, read from each execution's state (`result.path`, `result.spend`,
@@ -93,9 +103,10 @@ scripted even then (the failure injection), the rest of that run is real.
   against its DTO and routes on the officer's typed verdict; whether a memo is any good is the
   officer's (a model's) judgement.
 
-## The 0.1.1 shape of this example
+## The 0.1.2 shape of this example
 
 - Flows are `onStart(…).toRouter(…).onRoute(…)`, the shared loop is `onAgent(…)` paths, the officer's decision is `.toOneOf([…])`; no `.returns(…)`.
+- `EscalateToCommitteeAction` declares `effect: "read-only"` and `timeout: seconds(15)`; `CreditReviewApplication` sets bounded `defaults` (`models.maxTokens: 2048`, `actions.timeout: seconds(15)`) and `OpenRouterModelProvider` sets `maxStreamDuration: minutes(5)` and `Reasoning.off()`.
 - The providers are driver providers: `OpenRouterModelProvider` (`OpenRouterDriver`) is the application's `modelProvider` and
   `DecisionsModelProvider` (`DecisionsDriver`) is named by the model router (`modelProvider:`); the key and the base URL are
   `secret("OPENROUTER_API_KEY")` and `env("OPENROUTER_BASE_URL")`, read once at start; the application declares no `defineEnv` of its own.

@@ -78,6 +78,9 @@ export class MissingRouteWorkflow {}
   version: "1.0.0",
   storage: CreditReviewDatabaseStorage,
   modelProvider: OpenRouterModelProvider,
+  defaults: {
+    models: { maxTokens: 2048 },
+  },
   workflows: [MissingRouteWorkflow],
   providers: [OpenRouterModelProvider, DecisionsModelProvider],
   budgets: [

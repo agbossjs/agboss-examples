@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { CreditReviewDatabaseStorage } from "./storages/credit-review.database-storage.js";
 import { CreditReviewApplicationDailyBudget } from "./budgets/application-daily.budget.js";
 import { CreditReviewExecutionBudget } from "./budgets/execution.budget.js";
@@ -17,6 +18,10 @@ import { CreditReviewWorkflow } from "./workflows/credit-review/credit-review.wo
   version: "1.0.0",
   storage: CreditReviewDatabaseStorage,
   modelProvider: OpenRouterModelProvider, // the agents' chat models; the model router names the decisions provider itself
+  defaults: {
+    models: { maxTokens: 2048 },
+    actions: { timeout: seconds(15) },
+  },
   workflows: [CreditReviewWorkflow],
   providers: [OpenRouterModelProvider, DecisionsModelProvider],
   budgets: [
