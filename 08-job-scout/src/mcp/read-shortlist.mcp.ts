@@ -9,6 +9,8 @@ import { ShortlistServer } from "./shortlist.server.js";
 @Tool({
   name: "read-shortlist-tool",
   description: "Read the user's shortlist (empty when nothing is saved yet).",
+  effect: "at-least-once",
+  reason: "only calls list_directory and read_text_file on ShortlistServer",
   input: NoInputDto,
   output: ShortlistContent,
   deps: [ShortlistServer, SHORTLIST],

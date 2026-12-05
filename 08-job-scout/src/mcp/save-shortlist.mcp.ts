@@ -10,6 +10,8 @@ import { ShortlistServer } from "./shortlist.server.js";
 @Tool({
   name: "save-shortlist-tool",
   description: "Save the jobs the user chose to their shortlist (jobs already there are skipped).",
+  effect: "at-least-once",
+  reason: "addJobs reads the shortlist first and skips jobs already present",
   approval: SaveShortlistToolApproval,
   input: ChosenJobs,
   output: SavedJobs,

@@ -18,6 +18,8 @@ import { minutes } from "@agboss/core/units";
   name: "greenhouse-jobs-tool",
   description:
     "Find jobs on Greenhouse boards that fit what the user wants; returns the best with links.",
+  effect: "at-least-once",
+  reason: "ranks candidate jobs through DecisionModel, which bills spend per call",
   input: JobQuery,
   output: JobMatches,
   timeout: minutes(4),

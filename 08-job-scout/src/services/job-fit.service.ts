@@ -20,7 +20,7 @@ const FIT_MODEL = "typesafe/jev-1.13";
  * Jev as the fit judge: one cheap decision per job through the injected `DecisionModel`. The framework
  * records each call's spend under the step's caller and checks the budgets before it, so `costUsd` is 0 here.
  */
-@Injectable({ deps: [DecisionModel] })
+@Injectable({ effect: "writes-external", deps: [DecisionModel] })
 export class JobFitJudge implements FitRater {
   constructor(private readonly decisionModel: DecisionModel) {}
 

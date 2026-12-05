@@ -71,7 +71,7 @@ class FakeSearch {
   readonly places = testSearch.places;
 }
 
-@Injectable()
+@Injectable({ effect: "writes-db" })
 class FakeBoards extends GreenhouseBoards {
   constructor() {
     super(testSearch, application, (url) => fetchImpl(url));
@@ -82,6 +82,8 @@ class FakeBoards extends GreenhouseBoards {
 @Tool({
   name: "greenhouse-jobs-tool",
   description: "The greenhouse tool on fake dependencies.",
+  effect: "at-least-once",
+  reason: "test double",
   input: JobQuery,
   output: JobMatches,
   deps: [FakeJudge, FakeSearch, FakeBoards, ExecutionContext],
