@@ -1,3 +1,4 @@
+import { DatabaseSync } from "node:sqlite";
 import { Injectable } from "@agboss/core";
 
 /** One approval request as the approver's inbox holds it: the pause it answers and the question. */
@@ -9,18 +10,31 @@ export interface ApprovalRequest {
   readonly amountUsd: number;
 }
 
-/** The inbox's messages, in the order they were posted (a stand-in for a chat app's channel). */
-const posted: ApprovalRequest[] = [];
-
 /**
  * The approvers' inbox — in production a chat app or an e-mail queue that the person answers in
- * free text. Here it prints each request once and keeps it, so the demo and the tests can answer it
- * by its pause id. `ConsoleApproverChannel` posts to it; tests read or replace it (`mockService`).
+ * free text. Here it prints each request once and keeps it in SQLite, so the demo and the tests can
+ * answer it by its pause id. `ConsoleApproverChannel` posts to it; tests read or replace it (`mockService`).
  */
-@Injectable()
+@Injectable({ effect: "writes-db" })
 export class ApproverInbox {
+  constructor(private readonly db: DatabaseSync = new DatabaseSync(":memory:")) {
+    this.db.exec(
+      `CREATE TABLE IF NOT EXISTS approver_inbox (
+        seq INTEGER PRIMARY KEY AUTOINCREMENT,
+        pause_id TEXT NOT NULL,
+        supplier TEXT NOT NULL,
+        item_description TEXT NOT NULL,
+        amount_usd REAL NOT NULL
+      )`,
+    );
+  }
+
   post(request: ApprovalRequest): Promise<void> {
-    posted.push(request);
+    this.db
+      .prepare(
+        "INSERT INTO approver_inbox (pause_id, supplier, item_description, amount_usd) VALUES (?, ?, ?, ?)",
+      )
+      .run(request.pauseId, request.supplier, request.itemDescription, request.amountUsd);
     console.log(
       `[approval] ${request.supplier}: ${request.itemDescription}, $${String(request.amountUsd)} — reply to ${request.pauseId}`,
     );
@@ -29,6 +43,25 @@ export class ApproverInbox {
 
   /** The newest request posted, if any. */
   latest(): ApprovalRequest | undefined {
-    return posted.at(-1);
+    const row = this.db
+      .prepare(
+        "SELECT pause_id, supplier, item_description, amount_usd FROM approver_inbox ORDER BY seq DESC LIMIT 1",
+      )
+      .get();
+    if (
+      row === undefined ||
+      typeof row.pause_id !== "string" ||
+      typeof row.supplier !== "string" ||
+      typeof row.item_description !== "string" ||
+      typeof row.amount_usd !== "number"
+    ) {
+      return undefined;
+    }
+    return {
+      pauseId: row.pause_id,
+      supplier: row.supplier,
+      itemDescription: row.item_description,
+      amountUsd: row.amount_usd,
+    };
   }
 }

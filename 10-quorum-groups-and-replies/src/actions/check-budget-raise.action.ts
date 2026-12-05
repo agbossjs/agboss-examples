@@ -10,6 +10,7 @@ import { BudgetRaiseRequestDto } from "../dto/budget-raise-request.dto.js";
 @Action({
   name: "check-budget-raise-action",
   description: "Raises the line when the owner's limit covers the request, else asks again",
+  effect: "read-only",
   input: { request: BudgetRaiseRequestDto, answer: BudgetOwnerAnswerDto },
   output: oneOf(BudgetRaisedDto, BudgetRaiseRequestDto),
 })

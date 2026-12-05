@@ -1,0 +1,14 @@
+# Gates that `agboss gate run` / `agboss gate check` check on a pull request.
+language:
+  warnings: error
+
+tests:
+  required: true
+  command: npm test
+
+cassettes: {}
+
+# Hardware-key signing of baseline changes (#1411, ADR-0038).
+# Dormant until `agboss signers init` writes signers.jsonl.
+signing:
+  mode: hardware

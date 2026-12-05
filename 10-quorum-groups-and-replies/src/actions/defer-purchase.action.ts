@@ -11,6 +11,7 @@ import { PurchaseRequestDto } from "../dto/purchase-request.dto.js";
 @Action({
   name: "defer-purchase-action",
   description: "Puts the purchase off until its legal and compliance reviews are in order",
+  effect: "read-only",
   input: {
     request: PurchaseRequestDto,
     price: PriceBenchmarkDto,
