@@ -1,6 +1,6 @@
 import { Action, type ActionHandler, Application, Budget, BudgetPeriod, BudgetScope, type BudgetHandler, type InputOf, type OutputOf, Workflow, WorkflowFinish, WorkflowStart, onStart, toAction, Ttl } from "@agboss/core";
 import { Integer, Text } from "@agboss/core/dto";
-import { usd, type Usd } from "@agboss/core/units";
+import { seconds, usd, type Usd } from "@agboss/core/units";
 
 export class CartRequestDto {
   @Text({ prompt: "Cart ID" })
@@ -34,6 +34,8 @@ export class FinalInvoiceDto {
 @Action({
   name: "initial-quote-broken-action",
   description: "Produces the initial pricing quote before parallel branches",
+  effect: "read-only",
+  timeout: seconds(5),
   input: { cart: CartRequestDto },
   output: PricingQuoteDto,
 })
@@ -49,6 +51,8 @@ export class InitialQuoteAction implements ActionHandler<InitialQuoteAction> {
 @Action({
   name: "overwrite-quote-branch-a-action",
   description: "Parallel Branch A: overwrites PricingQuoteDto while sibling Branch B is reading it",
+  effect: "read-only",
+  timeout: seconds(5),
   input: { quote: PricingQuoteDto },
   output: PricingQuoteDto,
 })
@@ -68,6 +72,8 @@ export class OverwriteQuoteInBranchAAction
 @Action({
   name: "compute-tax-branch-b-action",
   description: "Parallel Branch B: computes tax from PricingQuoteDto concurrently",
+  effect: "read-only",
+  timeout: seconds(5),
   input: { quote: PricingQuoteDto },
   output: TaxCalculationDto,
 })
@@ -82,6 +88,8 @@ export class ComputeTaxBranchBAction implements ActionHandler<ComputeTaxBranchBA
 @Action({
   name: "merge-invoice-broken-action",
   description: "Merges parallel branches into final invoice",
+  effect: "read-only",
+  timeout: seconds(5),
   input: {
     quote: PricingQuoteDto,
     tax: TaxCalculationDto,
@@ -163,5 +171,6 @@ export class Case03BrokenExecBudget implements BudgetHandler {
   version: "0.1.0",
   workflows: [ParallelInvalidationBrokenWorkflow],
   budgets: [Case03BrokenAppBudget, Case03BrokenTenantBudget, Case03BrokenExecBudget],
+  defaults: { actions: { timeout: seconds(5) } },
 })
 export class ParallelInvalidationBrokenApplication {}

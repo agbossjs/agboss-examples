@@ -25,6 +25,7 @@ import {
 } from "../../cases/04-uncompensated-action/agboss-fixed/application.js";
 
 async function main(): Promise<void> {
+  process.env["AGBOSS_IDEMPOTENCY_SECRET"] ??= "path-scope-proof-offline-idempotency-secret";
   const restoreFetch = installOfflineNetworkGuard();
   try {
     // Case 01: Missing Input

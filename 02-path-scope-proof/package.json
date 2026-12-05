@@ -11,7 +11,8 @@
     "types": "agboss check",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "check": "agboss check --strict --cassettes && npm run typecheck && npm run lint",
+    "postinstall": "agboss check --sync-only",
+    "check": "agboss check && agboss gate check pull-request --cassettes && npm run typecheck && npm run lint",
     "test": "vitest run",
     "demo": "tsx src/scripts/demo.ts"
   },
