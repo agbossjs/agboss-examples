@@ -9,7 +9,7 @@ import { parseAllowlist } from "./origin-allowlist.js";
  * lifecycle hook for "a connection, a pool, a browser" (Wiki → App → Lifecycle hooks). A tool never
  * launches or closes a browser.
  */
-@Injectable({ deps: [siteEnv] })
+@Injectable({ effect: "reads", deps: [siteEnv] })
 export class SharedBrowser implements OnDestroy {
   /** The handle: a resource the hooks own; the service itself keeps nothing. */
   readonly handle: BrowserHandle;

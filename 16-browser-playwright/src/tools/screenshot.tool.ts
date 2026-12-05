@@ -19,7 +19,7 @@ const NAVIGATION_TIMEOUT_MS = 10_000;
   input: ScreenshotRequestDto,
   output: ScreenshotResultDto,
   timeout: seconds(20),
-  readOnly: true,
+  effect: "read-only",
   deps: [ExecutionContext, SharedBrowser, Files],
 })
 export class Screenshot implements ToolHandler<ScreenshotRequestDto, ScreenshotResultDto> {

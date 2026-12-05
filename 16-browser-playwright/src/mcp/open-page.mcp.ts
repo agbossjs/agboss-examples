@@ -13,7 +13,8 @@ import { PLAYWRIGHT_SESSION } from "./serial.js";
   input: PageRequestDto,
   output: PageTextDto,
   timeout: seconds(30),
-  readOnly: true,
+  effect: "at-least-once",
+  reason: "calls read-only browser_navigate and browser_snapshot tools on PlaywrightServer (safe to repeat)",
   deps: [ExecutionContext, PlaywrightServer, SharedBrowser],
 })
 export class OpenPageViaMcp implements ToolHandler<PageRequestDto, PageTextDto> {

@@ -22,7 +22,7 @@ const MAX_TEXT_CHARS = 8_000;
   output: PageTextDto,
   timeout: seconds(20),
   maxResultSize: kilobytes(16),
-  readOnly: true,
+  effect: "read-only",
   deps: [ExecutionContext, SharedBrowser],
 })
 export class OpenPage implements ToolHandler<PageRequestDto, PageTextDto> {
