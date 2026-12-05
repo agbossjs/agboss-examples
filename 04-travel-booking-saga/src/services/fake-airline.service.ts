@@ -8,7 +8,10 @@ export interface AirlineReservationResult {
   readonly seatHoldCode: string;
 }
 
-@Injectable()
+@Injectable({
+  effect: "writes-idempotent",
+  reason: "airline operation ledger deduplicates reserve, release, and confirm by idempotencyKey",
+})
 export class FakeAirlineService {
   reserveSeat(params: {
     readonly bookingId: string;

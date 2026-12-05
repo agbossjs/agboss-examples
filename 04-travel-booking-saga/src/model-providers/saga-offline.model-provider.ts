@@ -1,13 +1,21 @@
-import { CircuitBreakerPolicy, ModelCost, ModelProvider, RetryPolicy, TRANSIENT_FAILURES } from "@agboss/core/models";
+import {
+  CircuitBreakerPolicy,
+  ModelCost,
+  ModelProvider,
+  RetryPolicy,
+  TRANSIENT_FAILURES,
+} from "@agboss/core/models";
 import { minutes, seconds, usd } from "@agboss/core/units";
 import { SagaOfflineTransport } from "../../../scripts/tooling/offline-transports.js";
-import { waitForChannelAskSent } from "../channels/corporate-booking-approval.channel.js";
+import { ChannelAskMonitorService } from "../channels/corporate-booking-approval.channel.js";
 
 @ModelProvider({
   name: "saga-offline-model-provider",
   description:
     "Deterministic offline transport model provider for travel-booking-saga",
   timeout: seconds(30),
+  maxStreamDuration: minutes(2),
+  deps: [ChannelAskMonitorService],
   cost: ModelCost.fromPrices({
     "saga-model": { inputPerMillion: usd(1), outputPerMillion: usd(2) },
   }),
@@ -25,5 +33,11 @@ import { waitForChannelAskSent } from "../channels/corporate-booking-approval.ch
   }),
 })
 export class SagaOfflineModelProvider extends SagaOfflineTransport {
-  protected override waitForChannelAsk = waitForChannelAskSent;
+  constructor(private readonly monitor: ChannelAskMonitorService) {
+    super();
+  }
+
+  protected override waitForChannelAsk(): Promise<void> {
+    return this.monitor.waitForSent(1);
+  }
 }

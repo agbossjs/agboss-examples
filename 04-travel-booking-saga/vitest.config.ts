@@ -7,7 +7,10 @@ export default defineConfig({
   test: agbossVitest({
     include: ["tests/**/*.test.ts"],
     // synthetic keys for the tests only; the application fails closed without its own
-    env: { PII_PSEUDONYM_KEY: "travel-booking-saga-offline-pseudonym-key" },
+    env: {
+      PII_PSEUDONYM_KEY: "travel-booking-saga-offline-pseudonym-key",
+      IDEMPOTENCY_SECRET: "travel-booking-saga-offline-idempotency-secret",
+    },
     testTimeout: 30_000,
   }),
 });

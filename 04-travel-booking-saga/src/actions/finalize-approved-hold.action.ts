@@ -8,6 +8,7 @@ import { TravelBookingRequestDto } from "../dto/travel-booking-request.dto.js";
 @Action({
   name: "finalize-approved-hold-action",
   description: "Finalizes booking after manager approval resumes",
+  effect: "read-only",
   input: {
     request: TravelBookingRequestDto,
     flight: FlightReservationDto,

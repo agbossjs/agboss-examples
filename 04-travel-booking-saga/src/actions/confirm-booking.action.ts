@@ -11,6 +11,8 @@ import { FakeHotelService } from "../services/fake-hotel.service.js";
   name: "confirm-booking-action",
   description:
     "Finalizes confirmed flight, hotel, and payment into a TravelBookingOutcomeDto",
+  effect: "at-least-once",
+  reason: "airline and hotel ledgers deduplicate confirmations by step.idempotencyKey",
   input: {
     request: TravelBookingRequestDto,
     flight: FlightReservationDto,

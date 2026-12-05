@@ -7,7 +7,10 @@ export interface HotelReservationResult {
   readonly roomHoldCode: string;
 }
 
-@Injectable()
+@Injectable({
+  effect: "writes-idempotent",
+  reason: "hotel operation ledger deduplicates reserve, release, and confirm by idempotencyKey",
+})
 export class FakeHotelService {
   reserveRoom(params: {
     readonly bookingId: string;
