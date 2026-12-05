@@ -50,14 +50,19 @@ export interface FakeCli {
   readonly listingPids: () => number[];
 }
 
-/** An executable that stands in for a vendor CLI: replays `replay` (fixtures, in order) in `mode`. */
-export function fakeCli(replay: readonly string[], mode = "replay", orderLog?: string): FakeCli {
-  const dir = mkdtempSync(join(tmpdir(), "fake-cli-"));
-  made.push(dir);
+export interface FakeRun {
+  readonly events?: readonly Record<string, unknown>[];
+  readonly stderr?: string;
+  readonly exitCode?: number;
+}
+
+function buildFakeCli(dir: string, files: readonly string[], mode: string, orderLog?: string): FakeCli {
   const log = join(dir, "calls.jsonl");
   const binary = join(dir, "cli");
-  const files = replay.map(fixture).join(",");
-  writeFileSync(binary, `#!/bin/sh\nORDER_LOG="${orderLog ?? ""}" exec "${process.execPath}" "${join(HERE, "fake-cli.js")}" "${files}" ${mode} "${log}" "$@"\n`);
+  writeFileSync(
+    binary,
+    `#!/bin/sh\nORDER_LOG="${orderLog ?? ""}" exec "${process.execPath}" "${join(HERE, "fake-cli.js")}" "${files.join(",")}" ${mode} "${log}" "$@"\n`,
+  );
   chmodSync(binary, 0o755);
   return {
     binary,
@@ -68,6 +73,28 @@ export function fakeCli(replay: readonly string[], mode = "replay", orderLog?: s
         ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((row) => JSON.parse(row) as Call)
         : [],
   };
+}
+
+/** An executable that stands in for a vendor CLI: replays `replay` (fixtures, in order) in `mode`. */
+export function fakeCli(replay: readonly string[], mode = "replay", orderLog?: string): FakeCli {
+  const dir = mkdtempSync(join(tmpdir(), "fake-cli-"));
+  made.push(dir);
+  return buildFakeCli(dir, replay.map(fixture), mode, orderLog);
+}
+
+/** An executable that stands in for a vendor CLI: replays scripted stdout JSONL, stderr and exit code per run. */
+export function fakeCliRuns(runs: readonly FakeRun[]): FakeCli {
+  const dir = mkdtempSync(join(tmpdir(), "fake-cli-"));
+  made.push(dir);
+  const files = runs.map((run, index) => {
+    const base = join(dir, `run-${String(index)}.jsonl`);
+    const lines = (run.events ?? []).map((event) => JSON.stringify(event)).join("\n");
+    writeFileSync(base, lines === "" ? "" : `${lines}\n`);
+    if (run.stderr !== undefined) writeFileSync(`${base}.stderr`, run.stderr);
+    if (run.exitCode !== undefined) writeFileSync(`${base}.exit`, String(run.exitCode));
+    return base;
+  });
+  return buildFakeCli(dir, files, "replay");
 }
 
 export const QUOTE_TOOL = {

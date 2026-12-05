@@ -1,9 +1,9 @@
-import { ModelFailure, ModelProviderFailureError, ReasoningEffort } from "@agboss/core/models";
+import { ReasoningEffort } from "@agboss/core/models";
 import type { ModelProviderRequest, ModelProviderResponse, TokenUsage } from "@agboss/core/models";
 import type { Clock } from "@agboss/core";
 import { usd } from "@agboss/core/units";
 import { childEnv } from "./child-env.js";
-import { CliInvalidOutputError, CliSetupError } from "./errors.js";
+import { classifyCliFailure, CliInvalidOutputError, CliSetupError, type CliFailure } from "./errors.js";
 import { runCli } from "./run-cli.js";
 import type { Json } from "./strict-schema.js";
 import { buildPrompt, envelopeSchema, readReply } from "./turn.js";
@@ -43,15 +43,12 @@ export interface VendorSpec {
   readonly reader: () => {
     onEvent: (event: unknown) => void;
     finding: () => Finding | undefined;
-    /** What the CLI said on stdout about a failed run (Claude: an `is_error` result): classified like stderr. */
-    failure?: () => string;
+    /** What the CLI reported on stdout about a failed run (Claude: an `is_error` result). */
+    failure?: () => CliFailure | undefined;
   };
 }
 
 const MODEL_ID = /^[A-Za-z0-9._:-]{1,100}$/u;
-const RATE_LIMITED = /rate.?limit|usage limit|quota|too many requests|\b429\b/iu;
-const MODEL_UNKNOWN = /unrecognized_model|model_not_found|issue with the selected model/iu;
-const NOT_LOGGED_IN = /not logged in|log ?in required|please (log ?in|sign in)|unauthori[sz]ed|\b401\b|authenticat/iu;
 
 function modelOf(spec: VendorSpec, model: string): string | undefined {
   if (!model.startsWith(`${spec.prefix}/`)) return undefined;
@@ -67,17 +64,6 @@ function effortOf(spec: VendorSpec, request: ModelProviderRequest): ReasoningEff
     throw new CliSetupError(`${spec.name}: a reasoning budget is not supported; it is never silently replaced`);
   }
   return request.reasoning.effort;
-}
-
-function failed(spec: VendorSpec, exitCode: number | null, stderr: string): Error {
-  if (NOT_LOGGED_IN.test(stderr)) return new CliSetupError(`${spec.name} is not logged in: ${spec.loginHint}`);
-  // a wrong model name never gets better: a setup error, not a retryable server error
-  if (MODEL_UNKNOWN.test(stderr)) return new CliSetupError(`${spec.name} does not know the model: ${stderr.trim().slice(0, 300)}`);
-  const failure = RATE_LIMITED.test(stderr) ? ModelFailure.RateLimited : ModelFailure.ServerError;
-  return new ModelProviderFailureError({
-    failure,
-    cause: new Error(`${spec.name} exited with ${String(exitCode)}: ${stderr}`),
-  });
 }
 
 async function runOnce(
@@ -113,7 +99,9 @@ async function runOnce(
     },
   });
   const finding = reader.finding();
-  if (result.exitCode !== 0 || finding === undefined) throw failed(spec, result.exitCode, `${result.stderr}\n${reader.failure?.() ?? ""}`);
+  if (result.exitCode !== 0 || finding === undefined) {
+    throw classifyCliFailure(spec, result.exitCode, result.stderr, reader.failure?.());
+  }
   return { finding, stderr: result.stderr };
 }
 
