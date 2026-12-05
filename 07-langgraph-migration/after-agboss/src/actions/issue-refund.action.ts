@@ -7,6 +7,8 @@ import { RefundApiService } from "../services/refund-api.service.js";
 @Action({
   name: "issue-refund-action",
   description: "Issues a refund below the sign-off limit",
+  effect: "at-least-once",
+  reason: "refund gateway deduplicates payouts by step.idempotencyKey",
   input: { request: SupportRequestDto, draft: ReplyDraftDto },
   output: RefundIssuedDto,
   deps: [RefundApiService, ExecutionContext],

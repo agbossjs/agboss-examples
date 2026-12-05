@@ -8,11 +8,12 @@
     "application": "after-agboss/src/support.application.ts"
   },
   "scripts": {
+    "postinstall": "agboss check --sync-only",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/after-agboss/src/support.application.js",
     "dev": "tsx watch after-agboss/src/support.application.ts",
     "demo": "tsx after-agboss/src/scripts/demo.ts",
-    "check": "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+    "check": "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     "lint": "eslint .",
     "test": "vitest run"
   },

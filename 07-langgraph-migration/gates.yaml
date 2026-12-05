@@ -1,0 +1,10 @@
+# Standard Day-0 project gate policy (signing dormant until `npx agboss signers init`).
+language: { warnings: error }
+tests: { required: true, command: "npm test" }
+cassettes: {}
+signing: { mode: hardware }
+gates:
+  pull-request: {}
+  protected: {}
+  release: {}
+  schedule: {}

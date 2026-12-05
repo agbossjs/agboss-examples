@@ -38,17 +38,29 @@ This example shows the exact same customer-support refund graph implemented twic
   │   │   └── dto/                                      # 10 narrow edge DTOs (1 class = 1 file)
   │   └── tests/                                        # Symmetric unit & workflow tests mirroring src/
   │       ├── actions/issue-refund.action.test.ts
+  │       ├── agents/migration-agents.agent.test.ts
   │       ├── routers/refund-size/refund-size.router.test.ts
   │       └── workflows/support/support.workflow.test.ts
+  ├── gates.yaml                                         # Day-0 gate policy (dormant hardware signing)
   └── README.md
 ```
 
 ## 3. Commands
 
 ```bash
-npm run check   # Validates SupportWorkflow graph, Path Scope, prompts, TypeScript & ESLint
+npm run check   # Validates SupportWorkflow graph, Path Scope, Day-0 gate, TypeScript & ESLint
 npm test        # Runs isolated unit tests + full workflow migration acceptance suite
 npm run demo    # Runs side-by-side before-langgraph vs after-agboss comparison
+```
+
+### Day-0 Hardware-Key Signing (`gates.yaml`)
+
+`gates.yaml` configures `signing: { mode: hardware }` and remains dormant while `signers.jsonl` is absent, so `agboss gate check pull-request --cassettes --application after-agboss/src/support.application.ts` runs immediately after clone with zero ceremony. When ready to turn on hardware-key baseline signing:
+
+```bash
+npx agboss signers init      # Enroll your YubiKey / Secure Enclave / TPM signer into signers.jsonl
+# Before signers.jsonl is pushed, you can discard a local enrollment with:
+rm -f signers.jsonl          # (or `npx agboss signers reset` once available)
 ```
 
 ## 4. Guarantee Boundary & Benchmark Scope
@@ -57,12 +69,13 @@ This project is a **deterministic before/after reference showcase**: it runs the
 
 An **unassisted live coding-agent migration benchmark** (measuring an external LLM coding agent's multi-attempt success rate when migrating `before-langgraph/` from scratch using `.agents/skills/agboss/references/13-migrating-from-langgraph.md`) requires live paid LLM API execution and is documented as **not yet verified** in offline CI.
 
-## The 0.1.1 shape of this example
+## The 0.1.2 shape of this example
 
 - The flow is `onStart(…).toRouter(…).onRoute(…)`; the review loop's decision is `onAgent(ReplyReviewerAgent).toOneOf([…])` (a branch
   per variant of the reviewer's `oneOf(ChangesRequestedDto, ReplyApprovedDto)`); the fan-out is `.forEachItem(toAgent(…), { maxConcurrency, takeFirst })`.
   There is no `.returns(…)` and no `{ about }`: the analysis derives what a step puts on the path and which values a new version outdates.
+- Every side-effecting boundary declares its `effect` (`effect: "idempotent"` with `Idempotency.runOnce` on `IssueRefundAction` and `IssueSignedOffRefundTool`, `effect: "read-only"` on `OrderLookupTool`, `effect: "writes-db"` on `RefundApiService` and `SupervisorQueueService`, `effect: "reads"` on `OrderBookService`), and `SupportApplication` / `OfflineMigrationModelProvider` declare bounded `maxTokens`, `timeout`, and `maxStreamDuration`.
 - The refund sign-off is a `@ToolApproval` (`respondent: PauseRespondent.Owner`) named by the tool (`approval:`), with a `@Channel({ target, ttl })`.
 - The model provider is explicit (`OfflineMigrationModelProvider`, the application's `modelProvider`); the rows go to
-  `MigrationDatabaseStorage` (`@DatabaseStorage`, its PII key via `defineEnv`); `historyOf(X, { maxPrevious: 2 })` bounds the reviewer's history.
+  `MigrationDatabaseStorage` (`@DatabaseStorage`, its PII and idempotency keys via `defineEnv`); `historyOf(X, { maxPrevious: 2 })` bounds the reviewer's history.
 - The demo lives in `after-agboss/src/scripts/`, which `agboss check` does not load.

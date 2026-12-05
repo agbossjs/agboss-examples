@@ -7,6 +7,8 @@ import { RefundApiService } from "../services/refund-api.service.js";
 @Tool({
   name: "issue-signed-off-refund-tool",
   description: "Issues a large refund — a supervisor signs it off first",
+  effect: "at-least-once",
+  reason: "refund gateway deduplicates payouts by step.idempotencyKey",
   input: RefundOrderDto,
   output: RefundIssuedDto,
   approval: RefundSignOffToolApproval,
