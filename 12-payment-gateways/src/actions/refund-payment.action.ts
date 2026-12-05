@@ -8,6 +8,8 @@ import { PaymentBooksService } from "../services/payment-books.service.js";
 @Action({
   name: "refund-payment-action",
   description: "Refunds part of a payment, once whoever asks",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside GatewayPayments.sendOnce",
   input: { refund: RefundRequestDto },
   output: MovementDto,
   deps: [GatewayPayments, PaymentBooksService],

@@ -8,6 +8,7 @@ import { CarrierRefusedError } from "../errors.js";
 @Action({
   name: "ship-order-action",
   description: "Hands the paid order to the carrier",
+  effect: "read-only",
   input: { order: CheckoutRequestDto, payment: PaymentDto },
   output: ShipmentDto,
 })

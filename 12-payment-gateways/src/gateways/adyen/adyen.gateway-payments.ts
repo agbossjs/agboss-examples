@@ -41,7 +41,7 @@ const sdkPaymentOf = (request: AdyenPaymentRequest): Types.checkout.PaymentReque
 const adyenKeyOf = (idempotencyKey: string): string => createHash("sha256").update(idempotencyKey).digest("base64url");
 
 /** Adyen's official SDK (`@adyen/api-library`), `environment: "TEST"` and a custom `httpClient`. */
-@Injectable({ deps: [Idempotency, GatewayStubService] })
+@Injectable({ effect: "writes-idempotent", reason: "every gateway call runs inside Idempotency.sendOnce under a business key", deps: [Idempotency, GatewayStubService] })
 export class AdyenGatewayPayments extends GatewayPayments {
   constructor(
     private readonly idempotency: Idempotency,

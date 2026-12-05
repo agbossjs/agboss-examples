@@ -6,7 +6,7 @@ import { SqliteConnection } from "@agboss/core/stores";
 const SCHEMA: string = readFileSync(new URL("../sql/books.sql", import.meta.url), "utf8");
 
 /** The gateway events the shop applied, in the application's SQLite file. */
-@Injectable({ deps: [SqliteConnection] })
+@Injectable({ effect: "writes-db", deps: [SqliteConnection] })
 export class BooksRepository {
   constructor(private readonly sqliteConnection: SqliteConnection) {
     sqliteConnection.ensureSchema("payment-gateways-books-v2", SCHEMA);

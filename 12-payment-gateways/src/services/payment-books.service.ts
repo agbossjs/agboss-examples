@@ -18,7 +18,11 @@ export class PaymentOwnershipError extends Error {
  * form, a customer's request): it moves money only when the shop's own books tie it to that order
  * and that tenant, never on the caller's word (an IDOR otherwise).
  */
-@Injectable({ deps: [Idempotency, BooksRepository, TenantContext] })
+@Injectable({
+  effect: "writes-idempotent",
+  reason: "books order payment inside Idempotency.runOnce under payment:<id>",
+  deps: [Idempotency, BooksRepository, TenantContext],
+})
 export class PaymentBooksService {
   constructor(
     private readonly idempotency: Idempotency,

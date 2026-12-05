@@ -14,7 +14,7 @@ const TERMINAL = { TerminalNumber: 1000, ApiName: "offline-placeholder" };
 const externalIdOf = (idempotencyKey: string): string => createHash("sha256").update(idempotencyKey).digest("base64url").slice(0, 25);
 
 /** CardCom has no official Node SDK: its documented HTTP API v11, by `fetch`. */
-@Injectable({ deps: [Idempotency, GatewayStubService] })
+@Injectable({ effect: "writes-idempotent", reason: "every gateway call runs inside Idempotency.sendOnce under a business key", deps: [Idempotency, GatewayStubService] })
 export class CardcomGatewayPayments extends GatewayPayments {
   constructor(
     private readonly idempotency: Idempotency,

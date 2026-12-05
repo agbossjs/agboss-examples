@@ -21,7 +21,7 @@ interface CkoPayments {
 interface CkoAction { readonly id: string; readonly type: string }
 
 /** Checkout.com's official SDK (`checkout-sdk-node`), its `host` option pointed at the stub. */
-@Injectable({ deps: [Idempotency, GatewayStubService] })
+@Injectable({ effect: "writes-idempotent", reason: "every gateway call runs inside Idempotency.sendOnce under a business key", deps: [Idempotency, GatewayStubService] })
 export class CheckoutComGatewayPayments extends GatewayPayments {
   constructor(
     private readonly idempotency: Idempotency,

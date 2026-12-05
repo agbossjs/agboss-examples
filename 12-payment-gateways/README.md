@@ -97,3 +97,18 @@ scenarios/                                      the scenarios of 11-safe-payment
   "idor" row of every gateway). Every row of the books is a tenant's (the tenant in its key, never
   defaulted), and a webhook is applied only to the payments of the tenant its endpoint is verified
   for — Adyen's "tenancy" row.
+
+## 5. Policy Signing (Day-0 Dormant Hardware Mode)
+
+`gates.yaml` ships with `signing: { mode: hardware }` dormant until a signer registry is initialized. No `signers.jsonl` is committed in this example so `agboss gate check pull-request --cassettes` runs offline out of the box.
+
+To activate hardware-backed policy signing on your fork:
+
+```bash
+# Enroll the initial hardware-backed signer key (Touch ID / YubiKey / SSH sk-* key)
+npx agboss signers init
+
+# Re-enroll or clear local signer state while iterating before the first protected merge
+npx agboss signers reset
+```
+

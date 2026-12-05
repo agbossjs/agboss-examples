@@ -12,7 +12,7 @@ import { StubTlsAgent } from "./paypal-stub-transport.js";
 const capturesOf = (order: Order) => order.purchaseUnits?.[0]?.payments?.captures ?? [];
 
 /** PayPal's official SDK (`@paypal/paypal-server-sdk`): money moves at the capture of an order created first. */
-@Injectable({ deps: [Idempotency, GatewayStubService] })
+@Injectable({ effect: "writes-idempotent", reason: "every gateway call runs inside Idempotency.sendOnce under a business key", deps: [Idempotency, GatewayStubService] })
 export class PayPalGatewayPayments extends GatewayPayments {
   constructor(private readonly idempotency: Idempotency, private readonly gatewayStubService: GatewayStubService) {
     super();

@@ -11,7 +11,7 @@ export const gatewayEnv = defineEnv({
   ca: env.optional("GATEWAY_STUB_CA"),
 });
 
-@Injectable({ deps: [gatewayEnv] })
+@Injectable({ effect: "pure", deps: [gatewayEnv] })
 export class GatewayStubService {
   constructor(private readonly stub: InferEnv<typeof gatewayEnv>) {}
 
