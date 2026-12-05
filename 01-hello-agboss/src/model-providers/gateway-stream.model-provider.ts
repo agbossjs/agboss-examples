@@ -64,6 +64,7 @@ async function* linesOf(body: ReadableStream<Uint8Array>): AsyncGenerator<Gatewa
   name: "gateway-stream-model-provider",
   description: "The company LLM gateway: complete() and a token-by-token stream()",
   timeout: minutes(1),
+  maxStreamDuration: minutes(5),
   cost: ModelCost.fromPrices({
     "openai/gpt-4o-mini": { inputPerMillion: usd(0.15), outputPerMillion: usd(0.6) },
   }),

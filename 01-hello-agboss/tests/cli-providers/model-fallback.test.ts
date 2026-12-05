@@ -47,6 +47,7 @@ function buildFallbackApplication(onBackup: () => void): new () => object {
     name: "backup-cli-test-model-provider",
     description: "Backup provider for CLI failover tests",
     timeout: seconds(30),
+    maxStreamDuration: seconds(60),
     cost: ModelCost.fromResponse(),
     reasoning: Reasoning.off(),
     promptCaching: PromptCaching.off(),

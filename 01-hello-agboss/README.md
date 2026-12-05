@@ -142,15 +142,30 @@ All of it runs against stubs on `127.0.0.1`: `npm test` needs no key and no netw
 npm run demo:stream   # the reply streams from OpenRouter; prints the deltas count, first/last arrival, spend
 ```
 
-## 6. The 0.1.1 shape of this example
+## 6. The 0.1.2 shape of this example
 
 - Prompts are `PromptSource`s (`prompt: "./quote-advisor.prompt.md"`), every `@Workflow` has `historyTtl`, flows are
-  written with `onStart(...)`, `.toRouter(...)` and one `.onRoute(...)` per router route, and a `@Tool` has `execute`.
+  written with `onStart(...)`, `.toRouter(...)` and one `.onRoute(...)` per router route, and a `@Tool` has `execute` and `effect`.
+- Every `@Tool` and client-holding `@Injectable` declares its `effect` (`CalculateQuoteTool` is `"read-only"`, `PricingCatalogService` is `"reads"`), `@ModelProvider` bounds streamed responses with `maxStreamDuration`, and `defaults.models.maxTokens` is an explicit integer.
 - The model provider is explicit: `OpenRouterChatModelProvider` is listed in `providers` and named as the application's
   `modelProvider`; its `OpenRouterDriver` reads `secret("OPENROUTER_API_KEY")` and `env("OPENROUTER_BASE_URL")` when the
   application starts, so neither is a field of the environment contract.
 - The rows go to `HelloDatabaseStorage` (`@DatabaseStorage`, `SqliteDriver`); its PII key is read through `defineEnv`.
 - `agboss check` loads every module under `src/` except `scripts/` and `bin/`, so the demos and the three CLI / gateway
   applications live in `src/scripts/`: a workflow that two applications list keeps its typed contexts.
-- The tests use `testUnit(CalculateQuoteTool, { services: [...] })` for a tool and `testWith(HelloAgbossApplication)` for the
+- The tests use `testUnit(CalculateQuoteTool, { services: [...] })` for a tool, `testAgent(...)` for each `@Agent`, and `testWith(HelloAgbossApplication)` for the
   application; the model is scripted, so no provider is reached.
+
+## 7. Project Gate & Signing Walkthrough (`gates.yaml`)
+
+This example ships with the standard Day-0 `gates.yaml` (`language: { warnings: error }`, `tests: { required: true }`, and dormant `signing: { mode: hardware }`) with no committed maintainer `signers.jsonl` or approval ledger, so copying this example never locks you out behind someone else's hardware keys.
+
+To initialize your own hardware-backed signer registry (or reset an inherited registry after copying):
+
+```bash
+# Start a fresh signer registry with your hardware SSH key (signs gates.yaml into eval/approvals.jsonl):
+npx agboss signers init --key ~/.ssh/id_ed25519_sk --id lead
+
+# If starting over from an existing registry copy, reset with your own hardware key and update AGBOSS_SIGNERS_ROOT in CI:
+npx agboss signers reset --key ~/.ssh/id_ed25519_sk --id lead
+```

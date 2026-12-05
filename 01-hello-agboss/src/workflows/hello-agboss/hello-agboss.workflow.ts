@@ -11,6 +11,7 @@ import { HelloWorkflowStart } from "./hello.workflow-start.js";
   name: "hello-agboss-workflow",
   version: "0.1.1",
   historyTtl: Ttl.Forever,
+  defaults: { models: { maxTokens: 2048 } },
   flow: [
     onStart(HelloWorkflowStart)
       .toRouter(IntakeTriageRouter)
