@@ -3,6 +3,8 @@
   "ok": true,
   "command": "describe",
   "result": {
+    "snapshotFormatVersion": 2,
+    "snapshotHash": "f2c5cd289d7ee13d7f5852e51f3813222946d53ed219bc05c05d20c8c993f8b1",
     "application": {
       "name": "triage-gateway-application",
       "version": "1.0.0",
@@ -116,6 +118,573 @@
           "reason": "default"
         }
       ],
+      "dataMap": [
+        {
+          "store": "BaseCheckpointSaver",
+          "implementation": "SqliteCheckpointSaver",
+          "collections": [
+            {
+              "name": "checkpoints",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "thread_id",
+                "root": "root_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "checkpoint_writes",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "thread_id",
+                "root": "root_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "ExecutionRecordRepository",
+          "implementation": "SqliteExecutionRecordRepository",
+          "collections": [
+            {
+              "name": "threads",
+              "holds": [],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "thread_owners",
+              "holds": [],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "thread_id",
+                "owner": "owner"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "terns",
+              "holds": [
+                "payload",
+                "amount"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "thread_id",
+                "execution": "run_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "summaries",
+              "holds": [
+                "payload",
+                "amount"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "thread_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "agboss_snapshots",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "agboss_builds",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "agboss_build_instances",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "agboss_execution_builds",
+              "holds": [],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "execution": "root_execution_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "pause_answers",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id"
+              },
+              "actorColumns": [
+                "record"
+              ]
+            },
+            {
+              "name": "thread_status_transitions",
+              "holds": [
+                "payload",
+                "identity"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "thread_id"
+              },
+              "actorColumns": [
+                "actor"
+              ]
+            }
+          ]
+        },
+        {
+          "store": "CostLedgerRepository",
+          "implementation": "SqliteCostLedgerRepository",
+          "collections": [
+            {
+              "name": "cost_ledger",
+              "holds": [
+                "amount"
+              ],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "cost_ledger_max_spend",
+              "holds": [
+                "amount"
+              ],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "cost_ledger_entries",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "cost_ledger_entries_pruned",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "PausedExecutionRepository",
+          "implementation": "SqlitePausedExecutionRepository",
+          "collections": [
+            {
+              "name": "paused_executions",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "thread_id",
+                "execution": "run_id"
+              },
+              "actorColumns": [
+                "run"
+              ]
+            },
+            {
+              "name": "pauses",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id"
+              },
+              "actorColumns": [
+                "pause",
+                "answer",
+                "resolution"
+              ]
+            },
+            {
+              "name": "pause_assignees",
+              "holds": [
+                "identity"
+              ],
+              "erasure": "delete",
+              "keys": {},
+              "actorColumns": [
+                "assignee"
+              ]
+            },
+            {
+              "name": "pause_notices",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "agboss_actor_index",
+              "holds": [
+                "identity"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id"
+              },
+              "actorColumns": [
+                "actor_id"
+              ]
+            },
+            {
+              "name": "agboss_actor_rewrites",
+              "holds": [],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "ExecutionLeaseRepository",
+          "implementation": "SqliteExecutionLeaseRepository",
+          "collections": [
+            {
+              "name": "execution_leases",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "agboss_tree_fences",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "clear-field",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id",
+                "owner": "owner_id",
+                "thread": "thread_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "agboss_erasure_jobs",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {
+                "tenant": "tenant_id",
+                "owner": "owner_id",
+                "thread": "thread_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "agboss_erasure_blocks",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {
+                "tenant": "tenant_id",
+                "owner": "owner_id",
+                "thread": "thread_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "execution_ids",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {
+                "tenant": "tenant_id",
+                "execution": "execution_id",
+                "root": "root_execution_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "ExecutionTreeRepository",
+          "implementation": "SqliteExecutionTreeRepository",
+          "collections": [
+            {
+              "name": "execution_tree_keys",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "RateLimitRepository",
+          "implementation": "SqliteRateLimitRepository",
+          "collections": [
+            {
+              "name": "rate_limit_slots",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "rate_limit_window_entries",
+              "holds": [
+                "amount"
+              ],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "rate_limit_pauses",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "MeshRequestRepository",
+          "implementation": "SqliteMeshRequestRepository",
+          "collections": [
+            {
+              "name": "mesh_requests",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "A2ATaskRepository",
+          "implementation": "SqliteA2ATaskRepository",
+          "collections": [
+            {
+              "name": "a2a_tasks",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "owner": "owner_id",
+                "thread": "context_id",
+                "root": "task_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "a2a_messages",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "owner": "owner_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "FileRepository",
+          "implementation": "InlineFileRepository",
+          "collections": []
+        },
+        {
+          "store": "A2ADirectMessageRepository",
+          "implementation": "SqliteA2ADirectMessageRepository",
+          "collections": [
+            {
+              "name": "a2a_direct_messages",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "owner": "owner_id",
+                "thread": "context_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "ExecutionHistoryRepository",
+          "implementation": "SqliteExecutionHistoryRepository",
+          "collections": [
+            {
+              "name": "execution_history",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "thread": "thread_id",
+                "execution": "execution_id"
+              },
+              "actorColumns": [
+                "record"
+              ]
+            }
+          ]
+        },
+        {
+          "store": "ChildExecutionQueueRepository",
+          "implementation": "SqliteChildExecutionQueueRepository",
+          "collections": [
+            {
+              "name": "child_execution_queue",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "delete",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "FencedEffectRepository",
+          "implementation": "SqliteFencedEffectRepository",
+          "collections": [
+            {
+              "name": "fenced_effect_marks",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {},
+              "actorColumns": []
+            },
+            {
+              "name": "fenced_effect_results",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "payload-tombstone",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id",
+                "owner": "owner_id",
+                "thread": "thread_id"
+              },
+              "actorColumns": []
+            },
+            {
+              "name": "fenced_effect_business_results",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "payload-tombstone",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id",
+                "owner": "owner_id",
+                "thread": "thread_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "ExecutionAuditLogRepository",
+          "implementation": "SqliteExecutionAuditLogRepository",
+          "collections": [
+            {
+              "name": "execution_lease_events",
+              "holds": [],
+              "erasure": "keep",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        },
+        {
+          "store": "OutboundCallRepository",
+          "implementation": "SqliteOutboundCallRepository",
+          "collections": [
+            {
+              "name": "outbound_calls",
+              "holds": [
+                "payload"
+              ],
+              "erasure": "payload-tombstone",
+              "keys": {
+                "tenant": "tenant_id",
+                "root": "root_execution_id",
+                "owner": "owner_id",
+                "thread": "thread_id"
+              },
+              "actorColumns": []
+            }
+          ]
+        }
+      ],
+      "allowances": [],
       "storage": [
         {
           "role": "database",
@@ -323,10 +892,6 @@
             }
           }
         }
-      },
-      "environment": {
-        "name": "dev",
-        "fields": {}
       }
     },
     "workflows": [
@@ -334,7 +899,7 @@
         "name": "triage-workflow",
         "version": "1.0.0",
         "profile": "base",
-        "config": "c81163c4",
+        "config": "8cafe37c",
         "piiPolicies": [],
         "flow": [
           "onStart(TriageWorkflowStart)",
@@ -402,6 +967,21 @@
               "children": []
             }
           ],
+          "bounds": [
+            {
+              "start": "triage-workflow-start",
+              "time": 1560000,
+              "tokens": 12288,
+              "rollback": 0,
+              "parts": [
+                "triage-agent: 12 model calls (1 × 2 min) + 4 tool calls × 30 s"
+              ],
+              "tokenParts": [
+                "triage-agent: 12 model calls (1 × 2 min) + 4 tool calls × 30 s"
+              ],
+              "pauses": []
+            }
+          ],
           "maxConcurrency": 10,
           "isMaxConcurrencySet": false
         },
@@ -409,7 +989,7 @@
           "least": 1,
           "most": 1
         },
-        "configHash": "c81163c429fc63d7a60292e9fe16d4119157bf103cbcb03fc7b8bf9ec6932f06",
+        "configHash": "8cafe37c22d070bb071e3c8cd5420fd0def8431442f60e554f79ff8b5d8fc3aa",
         "starts": [
           "triage-workflow-start"
         ],
@@ -450,7 +1030,7 @@
               "model": "openai/gpt-4o-mini",
               "provider": "triage-offline-model-provider",
               "reasoning": "provider",
-              "maxTokens": 8192,
+              "maxTokens": 1024,
               "maxModelCalls": 12,
               "maxToolCalls": 4,
               "maxResultSize": 131072,
@@ -701,6 +1281,264 @@
               }
             }
           }
+        },
+        "effects": [
+          {
+            "name": "ask-billing-tool",
+            "kind": "tool",
+            "effect": "at-least-once",
+            "reason": "A2A client sends inquiry to remote billing application over loopback HTTP"
+          },
+          {
+            "name": "BillingA2AAgent",
+            "kind": "a2a-agent",
+            "effect": "reads"
+          },
+          {
+            "name": "BillingTargetConfigService",
+            "kind": "service",
+            "effect": "reads"
+          },
+          {
+            "name": "CatalogMcpServer",
+            "kind": "mcp-server",
+            "effect": "reads"
+          },
+          {
+            "name": "search-catalog-tool",
+            "kind": "tool",
+            "effect": "read-only"
+          }
+        ],
+        "resumeContracts": {
+          "starts": [
+            "triage-workflow-start"
+          ],
+          "nodes": {
+            "mesh-loop-fallback-workflow-finish": {
+              "kind": "workflow-finish",
+              "reads": [
+                {
+                  "slot": "TriageRequestDto",
+                  "isRequired": true,
+                  "isHistory": false
+                }
+              ],
+              "scopes": [
+                [
+                  {
+                    "slot": "TriageRequestDto",
+                    "status": "current"
+                  }
+                ]
+              ]
+            },
+            "triage-agent": {
+              "kind": "agent",
+              "reads": [
+                {
+                  "slot": "TriageRequestDto",
+                  "isRequired": true,
+                  "isHistory": false
+                }
+              ],
+              "scopes": [
+                [
+                  {
+                    "slot": "TriageRequestDto",
+                    "status": "current"
+                  }
+                ]
+              ],
+              "agent": {
+                "tools": {
+                  "ask-billing-tool": {
+                    "type": "object",
+                    "properties": {
+                      "invoiceId": {
+                        "type": "string",
+                        "description": "Invoice ID to inspect (e.g. INV-5001)"
+                      },
+                      "question": {
+                        "type": "string",
+                        "description": "Customer question about the invoice"
+                      }
+                    },
+                    "required": [
+                      "invoiceId",
+                      "question"
+                    ]
+                  },
+                  "search-catalog-tool": {
+                    "type": "object",
+                    "properties": {
+                      "sku": {
+                        "type": "string",
+                        "description": "Product SKU code (e.g. SKU-GPU-900)"
+                      }
+                    },
+                    "required": [
+                      "sku"
+                    ]
+                  }
+                },
+                "answerTools": [
+                  "answer-triage-response-dto"
+                ],
+                "maxModelCalls": 12,
+                "maxToolCalls": 4
+              }
+            },
+            "triage-workflow-finish": {
+              "kind": "workflow-finish",
+              "reads": [
+                {
+                  "slot": "TriageResponseDto",
+                  "isRequired": true,
+                  "isHistory": false
+                }
+              ],
+              "scopes": [
+                [
+                  {
+                    "slot": "TriageRequestDto",
+                    "status": "current"
+                  },
+                  {
+                    "slot": "TriageResponseDto",
+                    "status": "current"
+                  }
+                ]
+              ]
+            },
+            "triage-workflow-start": {
+              "kind": "workflow-start",
+              "reads": [],
+              "scopes": [
+                []
+              ]
+            }
+          },
+          "edges": [
+            {
+              "from": "triage-agent",
+              "to": "mesh-loop-fallback-workflow-finish",
+              "kind": "error",
+              "writes": [],
+              "error": "LimitError.MeshLoop"
+            },
+            {
+              "from": "triage-workflow-start",
+              "to": "triage-agent",
+              "kind": "next",
+              "writes": [
+                {
+                  "slot": "TriageRequestDto",
+                  "isOptional": false
+                }
+              ]
+            },
+            {
+              "from": "triage-agent",
+              "to": "mesh-loop-fallback-workflow-finish",
+              "kind": "error",
+              "writes": [],
+              "error": "LimitError.Hops"
+            },
+            {
+              "from": "triage-agent",
+              "to": "triage-workflow-finish",
+              "kind": "next",
+              "writes": [
+                {
+                  "slot": "TriageResponseDto",
+                  "isOptional": false
+                }
+              ]
+            }
+          ],
+          "schemas": {
+            "TriageRequestDto": {
+              "type": "object",
+              "properties": {
+                "invoiceId": {
+                  "type": "string",
+                  "description": "Invoice ID to check with billing (e.g. INV-5001)"
+                },
+                "sku": {
+                  "type": "string",
+                  "description": "Product SKU to check in the catalog (e.g. SKU-GPU-900)"
+                },
+                "question": {
+                  "type": "string",
+                  "description": "Customer inquiry text"
+                }
+              },
+              "required": [
+                "invoiceId",
+                "sku",
+                "question"
+              ]
+            },
+            "TriageResponseDto": {
+              "type": "object",
+              "properties": {
+                "invoiceId": {
+                  "type": "string",
+                  "description": "Invoice ID checked"
+                },
+                "sku": {
+                  "type": "string",
+                  "description": "SKU checked"
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "Combined resolution from billing A2A and catalog MCP"
+                },
+                "creditedUsd": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Credited amount in USD from billing"
+                }
+              },
+              "required": [
+                "invoiceId",
+                "sku",
+                "summary",
+                "creditedUsd"
+              ]
+            }
+          },
+          "launches": [],
+          "errorHandlers": [
+            {
+              "at": "triage-agent",
+              "error": "LimitError.Hops",
+              "by": "mesh-loop-fallback-workflow-finish",
+              "kind": "error"
+            },
+            {
+              "at": "triage-agent",
+              "error": "LimitError.MeshLoop",
+              "by": "mesh-loop-fallback-workflow-finish",
+              "kind": "error"
+            }
+          ],
+          "contexts": {
+            "tenant": {
+              "type": "object",
+              "properties": {}
+            },
+            "execution": {
+              "type": "object",
+              "properties": {}
+            }
+          },
+          "limits": {
+            "maxSteps": 6
+          },
+          "piiHandedDown": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "fileProcessors": {}
         }
       }
     ]

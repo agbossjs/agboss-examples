@@ -49,6 +49,7 @@ function usageOf(request: ModelProviderRequest, answer: string): TokenUsage {
   name: "invoice-reviewer-offline-model-provider",
   description: "Offline stand-in for the invoice reviewer's model; streams its answer word by word",
   timeout: seconds(30),
+  maxStreamDuration: minutes(2),
   cost: ModelCost.fromPrices({
     "openai/gpt-4o-mini": { inputPerMillion: usd(0.15), outputPerMillion: usd(0.6) },
     "google/gemini-2.5-flash-lite": { inputPerMillion: usd(0.1), outputPerMillion: usd(0.4) },

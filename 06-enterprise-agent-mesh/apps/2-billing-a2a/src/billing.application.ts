@@ -46,5 +46,9 @@ export { InvoiceReviewWorkflowStart } from "./workflows/invoice-review/invoice-r
   providers: [InvoiceReviewerOfflineModelProvider, BillingApiKeyDirectory, BillingHttpAuthenticator],
   retention: { executionRecords: hours(24 * 30), pauseRecords: hours(24) },
   executionLimits: { shutdownTimeout: seconds(15) },
+  defaults: {
+    actions: { timeout: seconds(15) },
+    models: { maxTokens: 1024 },
+  },
 })
 export class BillingApplication {}

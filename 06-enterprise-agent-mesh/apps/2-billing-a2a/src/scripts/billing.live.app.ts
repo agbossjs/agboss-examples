@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { BillingA2AEndpoint } from "../a2a/billing.a2a-endpoint.js";
 import { BillingHttpAuthenticator } from "../a2a/billing.http-authenticator.js";
 import { BillingAppDailyBudget } from "../budgets/billing-app-daily.budget.js";
@@ -24,5 +25,9 @@ import { InvoiceReviewWorkflow } from "../workflows/invoice-review/invoice-revie
   budgets: [BillingAppDailyBudget, BillingTenantDailyBudget, BillingExecutionBudget],
   endpoints: [BillingA2AEndpoint],
   providers: [OpenRouterModelProvider, BillingApiKeyDirectory, BillingHttpAuthenticator],
+  defaults: {
+    actions: { timeout: seconds(15) },
+    models: { maxTokens: 1024 },
+  },
 })
 export class BillingLiveApplication {}

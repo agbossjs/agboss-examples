@@ -8,6 +8,7 @@ const catalogTools = {
 
 @McpServer({
   name: "catalog-mcp-server",
+  effect: "reads",
   transport: McpTransport.Http,
   url: "http://127.0.0.1:8082/mcp",
   target: { application: "catalog-application", endpoint: "catalog-mcp" },

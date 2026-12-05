@@ -8,7 +8,8 @@ import { CatalogInventoryService } from "../services/catalog-inventory.service.j
   description: "Looks up SKU pricing and stock levels in the enterprise catalog",
   input: SkuLookupInputDto,
   output: SkuDetailsDto,
-  readOnly: true,
+  effect: "at-least-once",
+  reason: "records SKU lookup telemetry in the catalog audit counter",
   deps: [CatalogInventoryService],
 })
 export class LookupSkuTool implements ToolHandler<SkuLookupInputDto, SkuDetailsDto> {

@@ -6,6 +6,7 @@ import { TriageOfflineTransport } from "../../../../../scripts/tooling/offline-t
   name: "triage-offline-model-provider",
   description: "Deterministic offline model provider driving TriageAgent tool calls",
   timeout: seconds(30),
+  maxStreamDuration: minutes(2),
   cost: ModelCost.fromResponse(),
   circuitBreakerPolicy: CircuitBreakerPolicy.fixed({
     failureThreshold: 5,
