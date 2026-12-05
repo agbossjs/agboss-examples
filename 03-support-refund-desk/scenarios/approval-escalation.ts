@@ -3,7 +3,7 @@ import { createApp, ExecutionStatus, PauseError, type PauseClosedReason, type Ap
 import { seconds, type Milliseconds } from "@agboss/core/units";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { afterWindow } from "../src/config/approval-window.js";
+import { afterWindow, APPROVAL_WINDOW, approvalWindowOf } from "../src/config/approval-window.js";
 import { ApprovalInboxService } from "../src/services/approval-inbox.service.js";
 import { OnCallLogService } from "../src/services/on-call-log.service.js";
 import { resetRecordedToolOperations } from "../src/services/order-book.service.js";
@@ -23,7 +23,7 @@ export interface ApprovalEscalationResult {
 }
 
 /** What the scenario needs of an application: an `App`, or a test's `TestApp`. */
-export type ApprovalApp = Pick<App, "execute" | "resume" | "resolve">;
+export type ApprovalApp = Pick<App, "execute" | "resume" | "resolve" | "setPauseTimeout">;
 
 /** Lets the application's time pass: a test moves its virtual clock, the demo waits. */
 export type PassTime = (duration: Milliseconds) => Promise<void>;
@@ -39,9 +39,10 @@ export type PassTime = (duration: Milliseconds) => Promise<void>;
  * 4. The head of support approves; the refund is issued once and the run finishes.
  * 5. The `refund-desk-pause-listener` wrote "opened" and "closed" for each of the two pauses.
  */
-export async function driveApprovalEscalation(
+  export async function driveApprovalEscalation(
   app: ApprovalApp,
   passTime: PassTime,
+  customWindow?: Milliseconds,
 ): Promise<ApprovalEscalationResult> {
   resetRecordedToolOperations();
   const paused = await app.execute(
@@ -60,8 +61,12 @@ export async function driveApprovalEscalation(
     throw new Error("the on-call support lead was never asked");
   }
 
+  if (customWindow !== undefined && customWindow !== APPROVAL_WINDOW) {
+    await app.setPauseTimeout({ pauseId: first.pauseId, timeout: customWindow }, { tenantId: "acme" });
+  }
+
   // the first approver's window passes; the expiry look runs on the pause timers' tick
-  await passTime(afterWindow(seconds(6)));
+  await passTime(afterWindow(seconds(6), customWindow));
   let senior = inbox.newest("senior-approver");
   for (let attempt = 0; senior === undefined && attempt < 60; attempt += 1) {
     await passTime(seconds(1));
@@ -103,10 +108,14 @@ export async function driveApprovalEscalation(
 
 /** The demo: the application on the real clock — `APPROVAL_EXPIRES_IN=30s npm run demo:approval`. */
 export async function runApprovalEscalationScenario(): Promise<ApprovalEscalationResult> {
+  const customWindow =
+    process.env["APPROVAL_EXPIRES_IN"] !== undefined
+      ? approvalWindowOf(process.env["APPROVAL_EXPIRES_IN"])
+      : undefined;
   const app = await createApp(SupportRefundDeskApplication);
   try {
     // the application's timers do not keep the process alive: this wait does
-    return await driveApprovalEscalation(app, (duration) => sleep(duration));
+    return await driveApprovalEscalation(app, (duration) => sleep(duration), customWindow);
   } finally {
     await app.close();
   }

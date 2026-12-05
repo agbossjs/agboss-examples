@@ -8,6 +8,7 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Tool({
   name: "lookup-order-tool",
   description: "Looks up an order by orderId and verifies customer email.",
+  effect: "read-only",
   input: OrderLookupInputDto,
   output: OrderDetailsDto,
   timeout: seconds(10),

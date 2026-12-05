@@ -1,4 +1,4 @@
-import { Agent, TokenLimit } from "@agboss/core";
+import { Agent } from "@agboss/core";
 import { PolicyAwareMemory } from "../../memories/policy-aware/policy-aware.memory.js";
 import { SupportAnswerDto } from "../../dto/support-answer.dto.js";
 import { SupportRequestDto } from "../../dto/support-request.dto.js";
@@ -17,7 +17,7 @@ import { LookupOrderTool } from "../../tools/lookup-order.tool.js";
   input: { request: SupportRequestDto },
   output: SupportAnswerDto,
   tools: [LookupOrderTool, IssueRefundTool],
-  maxTokens: TokenLimit.ModelMax,
+  maxTokens: 2048,
   rag: [RefundPolicyRag],
   judges: [CitationCodeJudge],
   memory: PolicyAwareMemory,

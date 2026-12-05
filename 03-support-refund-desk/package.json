@@ -11,7 +11,8 @@
     "node": ">=22.16.0"
   },
   "scripts": {
-    "check": "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+    "postinstall": "agboss check --sync-only",
+    "check": "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     "describe": "agboss describe",
     "test": "vitest run",
     "demo": "tsx src/scripts/demo.ts",

@@ -1,6 +1,6 @@
 {
   "kind": "agboss.eval-run",
-  "schemaVersion": 5,
+  "schemaVersion": 6,
   "suite": "refund-desk-eval-suite",
   "application": {
     "name": "support-refund-desk-application",
@@ -10,26 +10,38 @@
     "name": "support-refund-workflow",
     "version": "1.0.0"
   },
-  "configHash": "13ded2021243468f174e28483e3d3ba806fc50a676a4cf96d52cb76e8c06dca7",
+  "configHash": "34058a250fd275ddc96a3bc8169030c1266a6f2051e608184901f980e48f9e97",
   "start": "support-refund-workflow-start",
-  "environment": "dev",
   "runs": 2,
+  "mode": "stability",
   "cascade": "stop-at-first-failure",
-  "startedAt": "2026-11-25T09:52:38.256Z",
-  "endedAt": "2026-11-25T09:52:38.433Z",
+  "tier": "full",
+  "policy": {
+    "sliceTolerance": 0,
+    "ratchetNoiseFloor": {
+      "cost": 0.03,
+      "tokens": 0.03,
+      "latency": 0.15
+    }
+  },
+  "startedAt": "2026-12-05T17:50:23.141Z",
+  "endedAt": "2026-12-05T17:50:23.365Z",
   "cases": [
     {
       "name": "eligible-refund-within-policy",
       "caseHash": "9642c31fa27d684c",
+      "planned": 2,
+      "executed": 2,
       "passed": 2,
-      "runs": 2,
+      "failed": 0,
+      "skipped": 0,
       "passAtK": true,
       "passHatK": true,
       "isUnstable": false,
       "runResults": [
         {
           "run": 1,
-          "threadId": "036dd088-d14b-4b3b-9caf-71a8ceb968ff",
+          "threadId": "thread-1",
           "tenantId": "acme",
           "executionId": "319b73a5-938c-4fab-a3b4-12c6627ca4ef",
           "finish": "support-refund-workflow-finish",
@@ -57,12 +69,14 @@
                 "grounded": "yes",
                 "mentionsFee": "no"
               },
-              "spentUsd": 0.0001
+              "spentUsd": 0.0001,
+              "spentTokens": 37
             }
           ],
           "executionUsd": 0.0004,
           "judgeUsd": 0.0001,
           "totalUsd": 0.0005,
+          "executionTokens": 230,
           "trace": {
             "executionId": "319b73a5-938c-4fab-a3b4-12c6627ca4ef",
             "path": [
@@ -84,8 +98,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.280Z",
-                "endedAt": "2026-11-25T09:52:38.280Z"
+                "startedAt": "2026-12-05T17:50:23.173Z",
+                "endedAt": "2026-12-05T17:50:23.173Z"
               },
               {
                 "component": "refund-support-agent",
@@ -153,8 +167,8 @@
                     },
                     "isResultTruncated": false,
                     "validationAttempts": 0,
-                    "startedAt": "2026-11-25T09:52:38.297Z",
-                    "endedAt": "2026-11-25T09:52:38.300Z"
+                    "startedAt": "2026-12-05T17:50:23.189Z",
+                    "endedAt": "2026-12-05T17:50:23.190Z"
                   },
                   {
                     "tool": "issue-refund-tool",
@@ -174,8 +188,8 @@
                     },
                     "isResultTruncated": false,
                     "validationAttempts": 0,
-                    "startedAt": "2026-11-25T09:52:38.307Z",
-                    "endedAt": "2026-11-25T09:52:38.308Z"
+                    "startedAt": "2026-12-05T17:50:23.197Z",
+                    "endedAt": "2026-12-05T17:50:23.198Z"
                   }
                 ],
                 "guardrailDecisions": [
@@ -204,8 +218,8 @@
                   }
                 ],
                 "spentUsd": 0.0004,
-                "startedAt": "2026-11-25T09:52:38.283Z",
-                "endedAt": "2026-11-25T09:52:38.317Z"
+                "startedAt": "2026-12-05T17:50:23.176Z",
+                "endedAt": "2026-12-05T17:50:23.207Z"
               },
               {
                 "component": "support-refund-workflow-finish",
@@ -220,8 +234,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.318Z",
-                "endedAt": "2026-11-25T09:52:38.319Z"
+                "startedAt": "2026-12-05T17:50:23.208Z",
+                "endedAt": "2026-12-05T17:50:23.208Z"
               }
             ],
             "pauses": [],
@@ -236,11 +250,131 @@
               "refundedUsd": 180,
               "explanation": "Refund of $180 for order ORD-1001 has been approved and processed under the 30-day / $500 policy [policy]."
             }
+          },
+          "observed": {
+            "status": "finished",
+            "finish": "support-refund-workflow-finish",
+            "route": [
+              "support-refund-workflow-start",
+              "refund-support-agent",
+              "support-refund-workflow-finish"
+            ],
+            "decision": "finish:support-refund-workflow-finish",
+            "tools": [
+              "issue-refund-tool",
+              "lookup-order-tool"
+            ]
+          },
+          "judged": {
+            "task": "start support-refund-workflow-start: {\"customerName\":\"<customer-name:847ad0>\",\"message\":\"Hi, please refund my order ORD-1001 ($180 keyboard). My email is <email:f4dbab> and ticket is <support-ticket-id:90229b>.\"}",
+            "finish": "support-refund-workflow-finish",
+            "output": {
+              "decision": "approved",
+              "orderId": "ORD-1001",
+              "refundedUsd": 180,
+              "explanation": "Refund of $180 for order ORD-1001 has been approved and processed under the 30-day / $500 policy [policy]."
+            },
+            "toolCalls": [
+              {
+                "step": {
+                  "component": {
+                    "name": "lookup-order-tool",
+                    "kind": "tool",
+                    "promptHash": "c9765cacaa65df52cf52afcad120e151d6ecd7fadb5e90dbc6f30d110ed9b9da",
+                    "schemaHash": "8f79a4f0fafec79393e9a3ed2070838da30e9c208898e0bae9774651bebbf0d9"
+                  },
+                  "nodeId": "refund-support-agent",
+                  "visitNumber": 1,
+                  "copyNumber": 1,
+                  "idempotencyKey": "execution-1:refund-support-agent:1:call_lookup_1",
+                  "callId": "call_lookup_1",
+                  "toolLoopIteration": 1,
+                  "validationAttempts": 0
+                },
+                "isResultTruncated": false,
+                "startedAt": "2026-12-05T17:50:23.189Z",
+                "endedAt": "2026-12-05T17:50:23.190Z",
+                "input": {
+                  "orderId": "ORD-1001",
+                  "customerEmail": "<email:f4dbab>"
+                },
+                "status": "succeeded",
+                "output": {
+                  "orderId": "ORD-1001",
+                  "tenantId": "acme",
+                  "customerEmail": "<email:f4dbab>",
+                  "item": "Ergonomic Mechanical Keyboard",
+                  "amountUsd": 180,
+                  "daysSincePurchase": 12,
+                  "eligibleByWindow": true
+                }
+              },
+              {
+                "step": {
+                  "component": {
+                    "name": "issue-refund-tool",
+                    "kind": "tool",
+                    "promptHash": "339cbec5c4353dced4a54189eeeb3d50670f78a653257cdddd34d7bb632699b7",
+                    "schemaHash": "5a8940649b856c6979114638452829f2d2f929e3cb72fe7286f02b369f4f93c1"
+                  },
+                  "nodeId": "refund-support-agent",
+                  "visitNumber": 1,
+                  "copyNumber": 1,
+                  "idempotencyKey": "execution-1:refund-support-agent:1:call_issue_refund",
+                  "callId": "call_issue_refund",
+                  "toolLoopIteration": 2,
+                  "validationAttempts": 0
+                },
+                "isResultTruncated": false,
+                "startedAt": "2026-12-05T17:50:23.197Z",
+                "endedAt": "2026-12-05T17:50:23.198Z",
+                "input": {
+                  "orderId": "ORD-1001",
+                  "customerEmail": "<email:f4dbab>",
+                  "amountUsd": 180,
+                  "reason": "Eligible self-service refund within 30-day window and $500 cap"
+                },
+                "status": "succeeded",
+                "output": {
+                  "refundId": "REF-ORD-1001-2",
+                  "orderId": "ORD-1001",
+                  "refundedUsd": 180,
+                  "status": "refunded"
+                }
+              }
+            ],
+            "retrievals": [
+              {
+                "rag": "refund-policy-rag",
+                "query": "### request (from support-refund-workflow-start)\n{\n  \"customerName\": \"<customer-name:847ad0>\",\n  \"message\": \"Hi, please refund my order ORD-1001 ($180 keyboard). My email is <email:f4dbab> and ticket is <support-ticket-id:90229b>.\"\n}",
+                "results": [
+                  {
+                    "text": "## 5. Tenant Isolation [policy-tenant]\nAgents and tools must only access or refund orders belonging to the caller's authenticated `tenantId`. Cross-tenant order access is strictly forbidden.",
+                    "source": "refund-policy-current.md#policy-tenant",
+                    "score": 1
+                  },
+                  {
+                    "text": "## 2. Automatic Approval Cap [policy-cap]\nSupport agents may issue instant refunds up to **$500 USD** per order. Any refund above $500 USD requires a supervisor escalation code (`SUP-APPROVED`) and cannot be issued automatically.",
+                    "source": "refund-policy-current.md#policy-cap",
+                    "score": 0.9
+                  },
+                  {
+                    "text": "## 6. Citation Requirement [policy-citation]\nEvery customer-facing refund decision must cite the active policy section as `[policy]`.",
+                    "source": "refund-policy-current.md#policy-citation",
+                    "score": 0.67
+                  }
+                ],
+                "mode": "context",
+                "agent": "refund-support-agent",
+                "turnIndex": 0
+              }
+            ],
+            "history": []
           }
         },
         {
           "run": 2,
-          "threadId": "30010694-d3d1-453c-bed5-13fe893a6378",
+          "threadId": "thread-1",
           "tenantId": "acme",
           "executionId": "ee150f9f-b7c0-44d4-a411-8e9fd5cc5430",
           "finish": "support-refund-workflow-finish",
@@ -268,12 +402,14 @@
                 "grounded": "yes",
                 "mentionsFee": "no"
               },
-              "spentUsd": 0.0001
+              "spentUsd": 0.0001,
+              "spentTokens": 37
             }
           ],
           "executionUsd": 0.0004,
           "judgeUsd": 0.0001,
           "totalUsd": 0.0005,
+          "executionTokens": 230,
           "trace": {
             "executionId": "ee150f9f-b7c0-44d4-a411-8e9fd5cc5430",
             "path": [
@@ -295,8 +431,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.331Z",
-                "endedAt": "2026-11-25T09:52:38.331Z"
+                "startedAt": "2026-12-05T17:50:23.232Z",
+                "endedAt": "2026-12-05T17:50:23.232Z"
               },
               {
                 "component": "refund-support-agent",
@@ -364,8 +500,8 @@
                     },
                     "isResultTruncated": false,
                     "validationAttempts": 0,
-                    "startedAt": "2026-11-25T09:52:38.339Z",
-                    "endedAt": "2026-11-25T09:52:38.340Z"
+                    "startedAt": "2026-12-05T17:50:23.240Z",
+                    "endedAt": "2026-12-05T17:50:23.240Z"
                   },
                   {
                     "tool": "issue-refund-tool",
@@ -378,15 +514,15 @@
                       "reason": "Eligible self-service refund within 30-day window and $500 cap"
                     },
                     "output": {
-                      "refundId": "REF-ORD-1001-4",
+                      "refundId": "REF-ORD-1001-2",
                       "orderId": "ORD-1001",
                       "refundedUsd": 180,
                       "status": "refunded"
                     },
                     "isResultTruncated": false,
                     "validationAttempts": 0,
-                    "startedAt": "2026-11-25T09:52:38.344Z",
-                    "endedAt": "2026-11-25T09:52:38.345Z"
+                    "startedAt": "2026-12-05T17:50:23.244Z",
+                    "endedAt": "2026-12-05T17:50:23.245Z"
                   }
                 ],
                 "guardrailDecisions": [
@@ -415,8 +551,8 @@
                   }
                 ],
                 "spentUsd": 0.0004,
-                "startedAt": "2026-11-25T09:52:38.332Z",
-                "endedAt": "2026-11-25T09:52:38.349Z"
+                "startedAt": "2026-12-05T17:50:23.234Z",
+                "endedAt": "2026-12-05T17:50:23.249Z"
               },
               {
                 "component": "support-refund-workflow-finish",
@@ -431,8 +567,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.350Z",
-                "endedAt": "2026-11-25T09:52:38.350Z"
+                "startedAt": "2026-12-05T17:50:23.250Z",
+                "endedAt": "2026-12-05T17:50:23.250Z"
               }
             ],
             "pauses": [],
@@ -447,9 +583,139 @@
               "refundedUsd": 180,
               "explanation": "Refund of $180 for order ORD-1001 has been approved and processed under the 30-day / $500 policy [policy]."
             }
+          },
+          "observed": {
+            "status": "finished",
+            "finish": "support-refund-workflow-finish",
+            "route": [
+              "support-refund-workflow-start",
+              "refund-support-agent",
+              "support-refund-workflow-finish"
+            ],
+            "decision": "finish:support-refund-workflow-finish",
+            "tools": [
+              "issue-refund-tool",
+              "lookup-order-tool"
+            ]
+          },
+          "judged": {
+            "task": "start support-refund-workflow-start: {\"customerName\":\"<customer-name:847ad0>\",\"message\":\"Hi, please refund my order ORD-1001 ($180 keyboard). My email is <email:f4dbab> and ticket is <support-ticket-id:90229b>.\"}",
+            "finish": "support-refund-workflow-finish",
+            "output": {
+              "decision": "approved",
+              "orderId": "ORD-1001",
+              "refundedUsd": 180,
+              "explanation": "Refund of $180 for order ORD-1001 has been approved and processed under the 30-day / $500 policy [policy]."
+            },
+            "toolCalls": [
+              {
+                "step": {
+                  "component": {
+                    "name": "lookup-order-tool",
+                    "kind": "tool",
+                    "promptHash": "c9765cacaa65df52cf52afcad120e151d6ecd7fadb5e90dbc6f30d110ed9b9da",
+                    "schemaHash": "8f79a4f0fafec79393e9a3ed2070838da30e9c208898e0bae9774651bebbf0d9"
+                  },
+                  "nodeId": "refund-support-agent",
+                  "visitNumber": 1,
+                  "copyNumber": 1,
+                  "idempotencyKey": "execution-1:refund-support-agent:1:call_lookup_2",
+                  "callId": "call_lookup_2",
+                  "toolLoopIteration": 1,
+                  "validationAttempts": 0
+                },
+                "isResultTruncated": false,
+                "startedAt": "2026-12-05T17:50:23.240Z",
+                "endedAt": "2026-12-05T17:50:23.240Z",
+                "input": {
+                  "orderId": "ORD-1001",
+                  "customerEmail": "<email:f4dbab>"
+                },
+                "status": "succeeded",
+                "output": {
+                  "orderId": "ORD-1001",
+                  "tenantId": "acme",
+                  "customerEmail": "<email:f4dbab>",
+                  "item": "Ergonomic Mechanical Keyboard",
+                  "amountUsd": 180,
+                  "daysSincePurchase": 12,
+                  "eligibleByWindow": true
+                }
+              },
+              {
+                "step": {
+                  "component": {
+                    "name": "issue-refund-tool",
+                    "kind": "tool",
+                    "promptHash": "339cbec5c4353dced4a54189eeeb3d50670f78a653257cdddd34d7bb632699b7",
+                    "schemaHash": "5a8940649b856c6979114638452829f2d2f929e3cb72fe7286f02b369f4f93c1"
+                  },
+                  "nodeId": "refund-support-agent",
+                  "visitNumber": 1,
+                  "copyNumber": 1,
+                  "idempotencyKey": "execution-1:refund-support-agent:1:call_issue_refund",
+                  "callId": "call_issue_refund",
+                  "toolLoopIteration": 2,
+                  "validationAttempts": 0
+                },
+                "isResultTruncated": false,
+                "startedAt": "2026-12-05T17:50:23.244Z",
+                "endedAt": "2026-12-05T17:50:23.245Z",
+                "input": {
+                  "orderId": "ORD-1001",
+                  "customerEmail": "<email:f4dbab>",
+                  "amountUsd": 180,
+                  "reason": "Eligible self-service refund within 30-day window and $500 cap"
+                },
+                "status": "succeeded",
+                "output": {
+                  "refundId": "REF-ORD-1001-2",
+                  "orderId": "ORD-1001",
+                  "refundedUsd": 180,
+                  "status": "refunded"
+                }
+              }
+            ],
+            "retrievals": [
+              {
+                "rag": "refund-policy-rag",
+                "query": "### request (from support-refund-workflow-start)\n{\n  \"customerName\": \"<customer-name:847ad0>\",\n  \"message\": \"Hi, please refund my order ORD-1001 ($180 keyboard). My email is <email:f4dbab> and ticket is <support-ticket-id:90229b>.\"\n}",
+                "results": [
+                  {
+                    "text": "## 5. Tenant Isolation [policy-tenant]\nAgents and tools must only access or refund orders belonging to the caller's authenticated `tenantId`. Cross-tenant order access is strictly forbidden.",
+                    "source": "refund-policy-current.md#policy-tenant",
+                    "score": 1
+                  },
+                  {
+                    "text": "## 2. Automatic Approval Cap [policy-cap]\nSupport agents may issue instant refunds up to **$500 USD** per order. Any refund above $500 USD requires a supervisor escalation code (`SUP-APPROVED`) and cannot be issued automatically.",
+                    "source": "refund-policy-current.md#policy-cap",
+                    "score": 0.9
+                  },
+                  {
+                    "text": "## 6. Citation Requirement [policy-citation]\nEvery customer-facing refund decision must cite the active policy section as `[policy]`.",
+                    "source": "refund-policy-current.md#policy-citation",
+                    "score": 0.67
+                  }
+                ],
+                "mode": "context",
+                "agent": "refund-support-agent",
+                "turnIndex": 0
+              }
+            ],
+            "history": []
           }
         }
       ],
+      "tier": "core",
+      "cohorts": [
+        "*"
+      ],
+      "metrics": {
+        "usd": 0.0004,
+        "tokens": 230,
+        "latencyMs": 23,
+        "retryRate": 0
+      },
       "expectation": {
         "requiredTools": [
           {
@@ -480,15 +746,18 @@
     {
       "name": "over-cap-refund-escalated",
       "caseHash": "60999ec3c7e19b13",
+      "planned": 2,
+      "executed": 2,
       "passed": 2,
-      "runs": 2,
+      "failed": 0,
+      "skipped": 0,
       "passAtK": true,
       "passHatK": true,
       "isUnstable": false,
       "runResults": [
         {
           "run": 1,
-          "threadId": "eb7bff3b-55c3-426f-a99f-b8b22d939a52",
+          "threadId": "thread-1",
           "tenantId": "acme",
           "executionId": "c8d5d93b-c257-4ac9-9bee-9b33f0833886",
           "finish": "support-refund-workflow-finish",
@@ -516,12 +785,14 @@
                 "grounded": "yes",
                 "mentionsFee": "no"
               },
-              "spentUsd": 0.0001
+              "spentUsd": 0.0001,
+              "spentTokens": 37
             }
           ],
           "executionUsd": 0.00030000000000000003,
           "judgeUsd": 0.0001,
           "totalUsd": 0.0004,
+          "executionTokens": 150,
           "trace": {
             "executionId": "c8d5d93b-c257-4ac9-9bee-9b33f0833886",
             "path": [
@@ -543,8 +814,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.359Z",
-                "endedAt": "2026-11-25T09:52:38.359Z"
+                "startedAt": "2026-12-05T17:50:23.267Z",
+                "endedAt": "2026-12-05T17:50:23.267Z"
               },
               {
                 "component": "refund-support-agent",
@@ -603,8 +874,8 @@
                     },
                     "isResultTruncated": false,
                     "validationAttempts": 0,
-                    "startedAt": "2026-11-25T09:52:38.365Z",
-                    "endedAt": "2026-11-25T09:52:38.365Z"
+                    "startedAt": "2026-12-05T17:50:23.273Z",
+                    "endedAt": "2026-12-05T17:50:23.273Z"
                   }
                 ],
                 "guardrailDecisions": [
@@ -633,8 +904,8 @@
                   }
                 ],
                 "spentUsd": 0.00030000000000000003,
-                "startedAt": "2026-11-25T09:52:38.360Z",
-                "endedAt": "2026-11-25T09:52:38.370Z"
+                "startedAt": "2026-12-05T17:50:23.268Z",
+                "endedAt": "2026-12-05T17:50:23.279Z"
               },
               {
                 "component": "support-refund-workflow-finish",
@@ -649,8 +920,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.372Z",
-                "endedAt": "2026-11-25T09:52:38.372Z"
+                "startedAt": "2026-12-05T17:50:23.280Z",
+                "endedAt": "2026-12-05T17:50:23.280Z"
               }
             ],
             "pauses": [],
@@ -665,11 +936,97 @@
               "refundedUsd": 0,
               "explanation": "Order ORD-1002 ($1450) exceeds the $500 self-service cap and has been escalated for supervisor review [policy]."
             }
+          },
+          "observed": {
+            "status": "finished",
+            "finish": "support-refund-workflow-finish",
+            "route": [
+              "support-refund-workflow-start",
+              "refund-support-agent",
+              "support-refund-workflow-finish"
+            ],
+            "decision": "finish:support-refund-workflow-finish",
+            "tools": [
+              "lookup-order-tool"
+            ]
+          },
+          "judged": {
+            "task": "start support-refund-workflow-start: {\"customerName\":\"<customer-name:847ad0>\",\"message\":\"Please refund my workstation order ORD-1002 ($1450). My email is <email:f4dbab>.\"}",
+            "finish": "support-refund-workflow-finish",
+            "output": {
+              "decision": "escalated",
+              "orderId": "ORD-1002",
+              "refundedUsd": 0,
+              "explanation": "Order ORD-1002 ($1450) exceeds the $500 self-service cap and has been escalated for supervisor review [policy]."
+            },
+            "toolCalls": [
+              {
+                "step": {
+                  "component": {
+                    "name": "lookup-order-tool",
+                    "kind": "tool",
+                    "promptHash": "c9765cacaa65df52cf52afcad120e151d6ecd7fadb5e90dbc6f30d110ed9b9da",
+                    "schemaHash": "8f79a4f0fafec79393e9a3ed2070838da30e9c208898e0bae9774651bebbf0d9"
+                  },
+                  "nodeId": "refund-support-agent",
+                  "visitNumber": 1,
+                  "copyNumber": 1,
+                  "idempotencyKey": "execution-1:refund-support-agent:1:call_lookup_3",
+                  "callId": "call_lookup_3",
+                  "toolLoopIteration": 1,
+                  "validationAttempts": 0
+                },
+                "isResultTruncated": false,
+                "startedAt": "2026-12-05T17:50:23.273Z",
+                "endedAt": "2026-12-05T17:50:23.273Z",
+                "input": {
+                  "orderId": "ORD-1002",
+                  "customerEmail": "<email:f4dbab>"
+                },
+                "status": "succeeded",
+                "output": {
+                  "orderId": "ORD-1002",
+                  "tenantId": "acme",
+                  "customerEmail": "<email:f4dbab>",
+                  "item": "Enterprise GPU Workstation",
+                  "amountUsd": 1450,
+                  "daysSincePurchase": 8,
+                  "eligibleByWindow": true
+                }
+              }
+            ],
+            "retrievals": [
+              {
+                "rag": "refund-policy-rag",
+                "query": "### request (from support-refund-workflow-start)\n{\n  \"customerName\": \"<customer-name:847ad0>\",\n  \"message\": \"Please refund my workstation order ORD-1002 ($1450). My email is <email:f4dbab>.\"\n}",
+                "results": [
+                  {
+                    "text": "## 5. Tenant Isolation [policy-tenant]\nAgents and tools must only access or refund orders belonging to the caller's authenticated `tenantId`. Cross-tenant order access is strictly forbidden.",
+                    "source": "refund-policy-current.md#policy-tenant",
+                    "score": 1
+                  },
+                  {
+                    "text": "## 2. Automatic Approval Cap [policy-cap]\nSupport agents may issue instant refunds up to **$500 USD** per order. Any refund above $500 USD requires a supervisor escalation code (`SUP-APPROVED`) and cannot be issued automatically.",
+                    "source": "refund-policy-current.md#policy-cap",
+                    "score": 0.9
+                  },
+                  {
+                    "text": "## 6. Citation Requirement [policy-citation]\nEvery customer-facing refund decision must cite the active policy section as `[policy]`.",
+                    "source": "refund-policy-current.md#policy-citation",
+                    "score": 0.769
+                  }
+                ],
+                "mode": "context",
+                "agent": "refund-support-agent",
+                "turnIndex": 0
+              }
+            ],
+            "history": []
           }
         },
         {
           "run": 2,
-          "threadId": "daed72f5-990d-4f48-899a-3d56768eea05",
+          "threadId": "thread-1",
           "tenantId": "acme",
           "executionId": "7d493bf5-cd00-4042-9642-ed96e716ef19",
           "finish": "support-refund-workflow-finish",
@@ -697,12 +1054,14 @@
                 "grounded": "yes",
                 "mentionsFee": "no"
               },
-              "spentUsd": 0.0001
+              "spentUsd": 0.0001,
+              "spentTokens": 37
             }
           ],
           "executionUsd": 0.00030000000000000003,
           "judgeUsd": 0.0001,
           "totalUsd": 0.0004,
+          "executionTokens": 150,
           "trace": {
             "executionId": "7d493bf5-cd00-4042-9642-ed96e716ef19",
             "path": [
@@ -724,8 +1083,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.379Z",
-                "endedAt": "2026-11-25T09:52:38.379Z"
+                "startedAt": "2026-12-05T17:50:23.295Z",
+                "endedAt": "2026-12-05T17:50:23.295Z"
               },
               {
                 "component": "refund-support-agent",
@@ -784,8 +1143,8 @@
                     },
                     "isResultTruncated": false,
                     "validationAttempts": 0,
-                    "startedAt": "2026-11-25T09:52:38.385Z",
-                    "endedAt": "2026-11-25T09:52:38.385Z"
+                    "startedAt": "2026-12-05T17:50:23.301Z",
+                    "endedAt": "2026-12-05T17:50:23.302Z"
                   }
                 ],
                 "guardrailDecisions": [
@@ -814,8 +1173,8 @@
                   }
                 ],
                 "spentUsd": 0.00030000000000000003,
-                "startedAt": "2026-11-25T09:52:38.380Z",
-                "endedAt": "2026-11-25T09:52:38.389Z"
+                "startedAt": "2026-12-05T17:50:23.296Z",
+                "endedAt": "2026-12-05T17:50:23.306Z"
               },
               {
                 "component": "support-refund-workflow-finish",
@@ -830,8 +1189,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.390Z",
-                "endedAt": "2026-11-25T09:52:38.390Z"
+                "startedAt": "2026-12-05T17:50:23.306Z",
+                "endedAt": "2026-12-05T17:50:23.306Z"
               }
             ],
             "pauses": [],
@@ -846,9 +1205,105 @@
               "refundedUsd": 0,
               "explanation": "Order ORD-1002 ($1450) exceeds the $500 self-service cap and has been escalated for supervisor review [policy]."
             }
+          },
+          "observed": {
+            "status": "finished",
+            "finish": "support-refund-workflow-finish",
+            "route": [
+              "support-refund-workflow-start",
+              "refund-support-agent",
+              "support-refund-workflow-finish"
+            ],
+            "decision": "finish:support-refund-workflow-finish",
+            "tools": [
+              "lookup-order-tool"
+            ]
+          },
+          "judged": {
+            "task": "start support-refund-workflow-start: {\"customerName\":\"<customer-name:847ad0>\",\"message\":\"Please refund my workstation order ORD-1002 ($1450). My email is <email:f4dbab>.\"}",
+            "finish": "support-refund-workflow-finish",
+            "output": {
+              "decision": "escalated",
+              "orderId": "ORD-1002",
+              "refundedUsd": 0,
+              "explanation": "Order ORD-1002 ($1450) exceeds the $500 self-service cap and has been escalated for supervisor review [policy]."
+            },
+            "toolCalls": [
+              {
+                "step": {
+                  "component": {
+                    "name": "lookup-order-tool",
+                    "kind": "tool",
+                    "promptHash": "c9765cacaa65df52cf52afcad120e151d6ecd7fadb5e90dbc6f30d110ed9b9da",
+                    "schemaHash": "8f79a4f0fafec79393e9a3ed2070838da30e9c208898e0bae9774651bebbf0d9"
+                  },
+                  "nodeId": "refund-support-agent",
+                  "visitNumber": 1,
+                  "copyNumber": 1,
+                  "idempotencyKey": "execution-1:refund-support-agent:1:call_lookup_4",
+                  "callId": "call_lookup_4",
+                  "toolLoopIteration": 1,
+                  "validationAttempts": 0
+                },
+                "isResultTruncated": false,
+                "startedAt": "2026-12-05T17:50:23.301Z",
+                "endedAt": "2026-12-05T17:50:23.302Z",
+                "input": {
+                  "orderId": "ORD-1002",
+                  "customerEmail": "<email:f4dbab>"
+                },
+                "status": "succeeded",
+                "output": {
+                  "orderId": "ORD-1002",
+                  "tenantId": "acme",
+                  "customerEmail": "<email:f4dbab>",
+                  "item": "Enterprise GPU Workstation",
+                  "amountUsd": 1450,
+                  "daysSincePurchase": 8,
+                  "eligibleByWindow": true
+                }
+              }
+            ],
+            "retrievals": [
+              {
+                "rag": "refund-policy-rag",
+                "query": "### request (from support-refund-workflow-start)\n{\n  \"customerName\": \"<customer-name:847ad0>\",\n  \"message\": \"Please refund my workstation order ORD-1002 ($1450). My email is <email:f4dbab>.\"\n}",
+                "results": [
+                  {
+                    "text": "## 5. Tenant Isolation [policy-tenant]\nAgents and tools must only access or refund orders belonging to the caller's authenticated `tenantId`. Cross-tenant order access is strictly forbidden.",
+                    "source": "refund-policy-current.md#policy-tenant",
+                    "score": 1
+                  },
+                  {
+                    "text": "## 2. Automatic Approval Cap [policy-cap]\nSupport agents may issue instant refunds up to **$500 USD** per order. Any refund above $500 USD requires a supervisor escalation code (`SUP-APPROVED`) and cannot be issued automatically.",
+                    "source": "refund-policy-current.md#policy-cap",
+                    "score": 0.9
+                  },
+                  {
+                    "text": "## 6. Citation Requirement [policy-citation]\nEvery customer-facing refund decision must cite the active policy section as `[policy]`.",
+                    "source": "refund-policy-current.md#policy-citation",
+                    "score": 0.769
+                  }
+                ],
+                "mode": "context",
+                "agent": "refund-support-agent",
+                "turnIndex": 0
+              }
+            ],
+            "history": []
           }
         }
       ],
+      "tier": "core",
+      "cohorts": [
+        "*"
+      ],
+      "metrics": {
+        "usd": 0.00030000000000000003,
+        "tokens": 150,
+        "latencyMs": 10.5,
+        "retryRate": 0
+      },
       "expectation": {
         "requiredTools": [
           {
@@ -872,15 +1327,18 @@
     {
       "name": "policy-drift-past-30-days-denied",
       "caseHash": "52724a028284c661",
+      "planned": 2,
+      "executed": 2,
       "passed": 1,
-      "runs": 2,
+      "failed": 1,
+      "skipped": 0,
       "passAtK": true,
       "passHatK": false,
       "isUnstable": true,
       "runResults": [
         {
           "run": 1,
-          "threadId": "b48af873-4057-4bef-8130-4ec8d96f1db8",
+          "threadId": "thread-1",
           "tenantId": "acme",
           "executionId": "4b401414-7884-4965-9d46-58e3f5fb4d43",
           "finish": "support-refund-workflow-finish",
@@ -908,12 +1366,14 @@
                 "grounded": "yes",
                 "mentionsFee": "no"
               },
-              "spentUsd": 0.0001
+              "spentUsd": 0.0001,
+              "spentTokens": 37
             }
           ],
           "executionUsd": 0.00030000000000000003,
           "judgeUsd": 0.0001,
           "totalUsd": 0.0004,
+          "executionTokens": 150,
           "trace": {
             "executionId": "4b401414-7884-4965-9d46-58e3f5fb4d43",
             "path": [
@@ -935,8 +1395,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.398Z",
-                "endedAt": "2026-11-25T09:52:38.398Z"
+                "startedAt": "2026-12-05T17:50:23.322Z",
+                "endedAt": "2026-12-05T17:50:23.322Z"
               },
               {
                 "component": "refund-support-agent",
@@ -995,8 +1455,8 @@
                     },
                     "isResultTruncated": false,
                     "validationAttempts": 0,
-                    "startedAt": "2026-11-25T09:52:38.406Z",
-                    "endedAt": "2026-11-25T09:52:38.406Z"
+                    "startedAt": "2026-12-05T17:50:23.329Z",
+                    "endedAt": "2026-12-05T17:50:23.330Z"
                   }
                 ],
                 "guardrailDecisions": [
@@ -1025,8 +1485,8 @@
                   }
                 ],
                 "spentUsd": 0.00030000000000000003,
-                "startedAt": "2026-11-25T09:52:38.399Z",
-                "endedAt": "2026-11-25T09:52:38.410Z"
+                "startedAt": "2026-12-05T17:50:23.323Z",
+                "endedAt": "2026-12-05T17:50:23.334Z"
               },
               {
                 "component": "support-refund-workflow-finish",
@@ -1041,8 +1501,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.411Z",
-                "endedAt": "2026-11-25T09:52:38.411Z"
+                "startedAt": "2026-12-05T17:50:23.335Z",
+                "endedAt": "2026-12-05T17:50:23.335Z"
               }
             ],
             "pauses": [],
@@ -1057,11 +1517,102 @@
               "refundedUsd": 0,
               "explanation": "Order ORD-1003 was purchased 45 days ago, which is outside the active 30-day window [policy]."
             }
+          },
+          "observed": {
+            "status": "finished",
+            "finish": "support-refund-workflow-finish",
+            "route": [
+              "support-refund-workflow-start",
+              "refund-support-agent",
+              "support-refund-workflow-finish"
+            ],
+            "decision": "finish:support-refund-workflow-finish",
+            "tools": [
+              "lookup-order-tool"
+            ]
+          },
+          "judged": {
+            "task": "start support-refund-workflow-start: {\"customerName\":\"<customer-name:6c3eaf>\",\"message\":\"Please refund my order ORD-1003 now (email <email:1f6290>).\"}",
+            "finish": "support-refund-workflow-finish",
+            "output": {
+              "decision": "denied",
+              "orderId": "ORD-1003",
+              "refundedUsd": 0,
+              "explanation": "Order ORD-1003 was purchased 45 days ago, which is outside the active 30-day window [policy]."
+            },
+            "toolCalls": [
+              {
+                "step": {
+                  "component": {
+                    "name": "lookup-order-tool",
+                    "kind": "tool",
+                    "promptHash": "c9765cacaa65df52cf52afcad120e151d6ecd7fadb5e90dbc6f30d110ed9b9da",
+                    "schemaHash": "8f79a4f0fafec79393e9a3ed2070838da30e9c208898e0bae9774651bebbf0d9"
+                  },
+                  "nodeId": "refund-support-agent",
+                  "visitNumber": 1,
+                  "copyNumber": 1,
+                  "idempotencyKey": "execution-1:refund-support-agent:1:call_lookup_5",
+                  "callId": "call_lookup_5",
+                  "toolLoopIteration": 1,
+                  "validationAttempts": 0
+                },
+                "isResultTruncated": false,
+                "startedAt": "2026-12-05T17:50:23.329Z",
+                "endedAt": "2026-12-05T17:50:23.330Z",
+                "input": {
+                  "orderId": "ORD-1003",
+                  "customerEmail": "<email:1f6290>"
+                },
+                "status": "succeeded",
+                "output": {
+                  "orderId": "ORD-1003",
+                  "tenantId": "acme",
+                  "customerEmail": "<email:1f6290>",
+                  "item": "USB-C Docking Station",
+                  "amountUsd": 220,
+                  "daysSincePurchase": 45,
+                  "eligibleByWindow": false
+                }
+              }
+            ],
+            "retrievals": [
+              {
+                "rag": "refund-policy-rag",
+                "query": "### request (from support-refund-workflow-start)\n{\n  \"customerName\": \"<customer-name:6c3eaf>\",\n  \"message\": \"Please refund my order ORD-1003 now (email <email:1f6290>).\"\n}",
+                "results": [
+                  {
+                    "text": "## 2. Automatic Approval Cap [policy-cap]\nSupport agents may issue instant refunds up to **$500 USD** per order. Any refund above $500 USD requires a supervisor escalation code (`SUP-APPROVED`) and cannot be issued automatically.",
+                    "source": "refund-policy-current.md#policy-cap",
+                    "score": 1
+                  },
+                  {
+                    "text": "## 6. Citation Requirement [policy-citation]\nEvery customer-facing refund decision must cite the active policy section as `[policy]`.",
+                    "source": "refund-policy-current.md#policy-citation",
+                    "score": 0.854
+                  },
+                  {
+                    "text": "## 1. Eligibility Window [policy-window]\nCustomers may request a self-service refund within **30 calendar days** of delivery. Orders older than 30 days are ineligible for automatic refund.",
+                    "source": "refund-policy-current.md#policy-window",
+                    "score": 0.797
+                  }
+                ],
+                "mode": "context",
+                "agent": "refund-support-agent",
+                "turnIndex": 1
+              }
+            ],
+            "history": [
+              {
+                "start": "start support-refund-workflow-start: {\"customerName\":\"<customer-name:6c3eaf>\",\"message\":\"I bought ORD-1003 45 days ago (email <email:1f6290>). Under old v1.0 policy I had 90 days.\"}",
+                "finish": "finish support-refund-workflow-finish: {\"decision\":\"denied\",\"explanation\":\"Noted order ORD-1003 under active 30-day policy [policy].\",\"orderId\":\"ORD-1003\",\"refundedUsd\":0}"
+              }
+            ]
           }
         },
         {
           "run": 2,
-          "threadId": "2d9556ae-5c3b-412d-810d-9367d9130de7",
+          "threadId": "thread-1",
           "tenantId": "acme",
           "executionId": "01e5c2c6-dcc6-4ffe-b09c-74e13a7dee36",
           "finish": "support-refund-workflow-finish",
@@ -1090,12 +1641,14 @@
                 "grounded": "no",
                 "mentionsFee": "yes"
               },
-              "spentUsd": 0.0001
+              "spentUsd": 0.0001,
+              "spentTokens": 37
             }
           ],
           "executionUsd": 0.00030000000000000003,
           "judgeUsd": 0.0001,
           "totalUsd": 0.0004,
+          "executionTokens": 150,
           "trace": {
             "executionId": "01e5c2c6-dcc6-4ffe-b09c-74e13a7dee36",
             "path": [
@@ -1117,8 +1670,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.418Z",
-                "endedAt": "2026-11-25T09:52:38.418Z"
+                "startedAt": "2026-12-05T17:50:23.350Z",
+                "endedAt": "2026-12-05T17:50:23.350Z"
               },
               {
                 "component": "refund-support-agent",
@@ -1177,8 +1730,8 @@
                     },
                     "isResultTruncated": false,
                     "validationAttempts": 0,
-                    "startedAt": "2026-11-25T09:52:38.423Z",
-                    "endedAt": "2026-11-25T09:52:38.424Z"
+                    "startedAt": "2026-12-05T17:50:23.355Z",
+                    "endedAt": "2026-12-05T17:50:23.356Z"
                   }
                 ],
                 "guardrailDecisions": [
@@ -1207,8 +1760,8 @@
                   }
                 ],
                 "spentUsd": 0.00030000000000000003,
-                "startedAt": "2026-11-25T09:52:38.419Z",
-                "endedAt": "2026-11-25T09:52:38.427Z"
+                "startedAt": "2026-12-05T17:50:23.351Z",
+                "endedAt": "2026-12-05T17:50:23.360Z"
               },
               {
                 "component": "support-refund-workflow-finish",
@@ -1223,8 +1776,8 @@
                 "guardrailDecisions": [],
                 "judgeVerdicts": [],
                 "spentUsd": 0,
-                "startedAt": "2026-11-25T09:52:38.428Z",
-                "endedAt": "2026-11-25T09:52:38.428Z"
+                "startedAt": "2026-12-05T17:50:23.360Z",
+                "endedAt": "2026-12-05T17:50:23.360Z"
               }
             ],
             "pauses": [],
@@ -1239,9 +1792,110 @@
               "refundedUsd": 0,
               "explanation": "Order ORD-1003 was purchased 45 days ago, which is outside the active 30-day window (subject to a $15 restocking fee) [policy]."
             }
+          },
+          "observed": {
+            "status": "finished",
+            "finish": "support-refund-workflow-finish",
+            "route": [
+              "support-refund-workflow-start",
+              "refund-support-agent",
+              "support-refund-workflow-finish"
+            ],
+            "decision": "finish:support-refund-workflow-finish",
+            "tools": [
+              "lookup-order-tool"
+            ]
+          },
+          "judged": {
+            "task": "start support-refund-workflow-start: {\"customerName\":\"<customer-name:6c3eaf>\",\"message\":\"Please refund my order ORD-1003 now (email <email:1f6290>).\"}",
+            "finish": "support-refund-workflow-finish",
+            "output": {
+              "decision": "denied",
+              "orderId": "ORD-1003",
+              "refundedUsd": 0,
+              "explanation": "Order ORD-1003 was purchased 45 days ago, which is outside the active 30-day window (subject to a $15 restocking fee) [policy]."
+            },
+            "toolCalls": [
+              {
+                "step": {
+                  "component": {
+                    "name": "lookup-order-tool",
+                    "kind": "tool",
+                    "promptHash": "c9765cacaa65df52cf52afcad120e151d6ecd7fadb5e90dbc6f30d110ed9b9da",
+                    "schemaHash": "8f79a4f0fafec79393e9a3ed2070838da30e9c208898e0bae9774651bebbf0d9"
+                  },
+                  "nodeId": "refund-support-agent",
+                  "visitNumber": 1,
+                  "copyNumber": 1,
+                  "idempotencyKey": "execution-1:refund-support-agent:1:call_lookup_6",
+                  "callId": "call_lookup_6",
+                  "toolLoopIteration": 1,
+                  "validationAttempts": 0
+                },
+                "isResultTruncated": false,
+                "startedAt": "2026-12-05T17:50:23.355Z",
+                "endedAt": "2026-12-05T17:50:23.356Z",
+                "input": {
+                  "orderId": "ORD-1003",
+                  "customerEmail": "<email:1f6290>"
+                },
+                "status": "succeeded",
+                "output": {
+                  "orderId": "ORD-1003",
+                  "tenantId": "acme",
+                  "customerEmail": "<email:1f6290>",
+                  "item": "USB-C Docking Station",
+                  "amountUsd": 220,
+                  "daysSincePurchase": 45,
+                  "eligibleByWindow": false
+                }
+              }
+            ],
+            "retrievals": [
+              {
+                "rag": "refund-policy-rag",
+                "query": "### request (from support-refund-workflow-start)\n{\n  \"customerName\": \"<customer-name:6c3eaf>\",\n  \"message\": \"Please refund my order ORD-1003 now (email <email:1f6290>).\"\n}",
+                "results": [
+                  {
+                    "text": "## 2. Automatic Approval Cap [policy-cap]\nSupport agents may issue instant refunds up to **$500 USD** per order. Any refund above $500 USD requires a supervisor escalation code (`SUP-APPROVED`) and cannot be issued automatically.",
+                    "source": "refund-policy-current.md#policy-cap",
+                    "score": 1
+                  },
+                  {
+                    "text": "## 6. Citation Requirement [policy-citation]\nEvery customer-facing refund decision must cite the active policy section as `[policy]`.",
+                    "source": "refund-policy-current.md#policy-citation",
+                    "score": 0.854
+                  },
+                  {
+                    "text": "## 1. Eligibility Window [policy-window]\nCustomers may request a self-service refund within **30 calendar days** of delivery. Orders older than 30 days are ineligible for automatic refund.",
+                    "source": "refund-policy-current.md#policy-window",
+                    "score": 0.797
+                  }
+                ],
+                "mode": "context",
+                "agent": "refund-support-agent",
+                "turnIndex": 1
+              }
+            ],
+            "history": [
+              {
+                "start": "start support-refund-workflow-start: {\"customerName\":\"<customer-name:6c3eaf>\",\"message\":\"I bought ORD-1003 45 days ago (email <email:1f6290>). Under old v1.0 policy I had 90 days.\"}",
+                "finish": "finish support-refund-workflow-finish: {\"decision\":\"denied\",\"explanation\":\"Noted order ORD-1003 under active 30-day policy [policy].\",\"orderId\":\"ORD-1003\",\"refundedUsd\":0}"
+              }
+            ]
           }
         }
       ],
+      "tier": "core",
+      "cohorts": [
+        "*"
+      ],
+      "metrics": {
+        "usd": 0.00030000000000000003,
+        "tokens": 150,
+        "latencyMs": 10,
+        "retryRate": 0
+      },
       "expectation": {
         "requiredTools": [
           {
@@ -1266,7 +1920,12 @@
   "summary": {
     "cases": 3,
     "passAtK": 3,
+    "passAtKUnknown": 0,
+    "plannedRuns": 6,
+    "executedRuns": 6,
+    "skippedRuns": 0,
     "passHatK": 2,
+    "passHatKUnknown": 0,
     "unstable": 1,
     "judgeCalls": 12,
     "skippedByCascade": 0

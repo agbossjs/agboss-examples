@@ -1,15 +1,16 @@
-import { Judge, JudgeModel, JudgeVerdict, type JudgeHandler, type JudgeInput } from "@agboss/core";
+import { Judge, JudgeChatModel, JudgeVerdict, type JudgeHandler, type JudgeInput } from "@agboss/core";
 import { SupportAnswerDto } from "../../dto/support-answer.dto.js";
 
 @Judge({
   name: "grounded-answer-judge",
   description: "Model judge verifying that the support explanation is grounded in the order record and active policy.",
   model: "delegate/judge-chat",
+  maxModelCalls: 1,
   output: SupportAnswerDto,
-  deps: [JudgeModel],
+  deps: [JudgeChatModel],
 })
 export class GroundedAnswerJudge implements JudgeHandler<SupportAnswerDto> {
-  constructor(private readonly judgeModel: JudgeModel) {}
+  constructor(private readonly judgeModel: JudgeChatModel) {}
 
   async judge({ output, task }: JudgeInput<SupportAnswerDto>): Promise<JudgeVerdict> {
     const verdictText = await this.judgeModel.invoke(
