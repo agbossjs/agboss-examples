@@ -7,6 +7,7 @@ import { ShelfFailedDto } from "../dto/shelf-failed.dto.js";
 @Action({
   name: "summarize-recount-action",
   description: "Adds up the shelves counted, their items and the instances that counted them",
+  effect: "read-only",
   input: { counts: listOf(ShelfCountDto, ShelfFailedDto) },
   output: RecountDoneDto,
 })

@@ -6,6 +6,7 @@ import { ShelfDto } from "../dto/shelf.dto.js";
 @Action({
   name: "mark-shelf-failed-action",
   description: "Records which shelf failed",
+  effect: "read-only",
   input: { shelf: ShelfDto },
   output: ShelfFailedDto,
 })

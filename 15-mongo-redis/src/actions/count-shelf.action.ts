@@ -20,6 +20,7 @@ import { ShelfDto } from "../dto/shelf.dto.js";
 @Action({
   name: "count-shelf-action",
   description: "Counts the items and distinct codes of one shelf",
+  effect: "read-only",
   input: { shelf: ShelfDto },
   output: ShelfCountDto,
   deps: [ApplicationContext],

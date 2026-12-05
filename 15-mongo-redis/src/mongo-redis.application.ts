@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { RECOUNT_BUDGETS } from "./budgets/index.js";
 import { RecountClusterStorage } from "./storages/recount.cluster-storage.js";
 import { RecountDatabaseStorage } from "./storages/recount.database-storage.js";
@@ -20,6 +21,7 @@ import { ShelfWorkflow } from "./workflows/shelf/shelf.workflow.js";
   version: "1.0.0",
   workflows: [RecountWorkflow, ShelfWorkflow],
   budgets: RECOUNT_BUDGETS,
+  defaults: { actions: { timeout: seconds(30) } },
   executionLimits: { maxConcurrentSteps: 4 },
   storage: { database: RecountDatabaseStorage, cluster: RecountClusterStorage },
 })

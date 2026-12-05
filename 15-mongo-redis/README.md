@@ -44,7 +44,7 @@ The guarantees and what they assume: [Guarantees](https://github.com/agbossjs/ag
 ## 2. Run it
 
 ```bash
-npm run check   # agboss check --strict on both applications, tsc, eslint — offline
+npm run check   # agboss check on both applications, agboss gate check pull-request, tsc, eslint — offline
 npm test        # the twin on two instances, the wiring; the live test is skipped without the URLs
 npm run demo    # offline: twelve shelves on two instances of the twin
 ```
@@ -77,3 +77,17 @@ database — an id handed out as new whose lease key already exists in Redis fai
 - `src/workflows/recount/` — one `shelf-workflow` per shelf, on any instance; `src/workflows/shelf/`
   — one code step (`count-shelf-action`).
 - `src/local/` — the same workflows on the core's SQLite stores, for the offline tests and demo.
+
+## 4. Policy Signing (Day-0 Dormant Hardware Mode)
+
+`gates.yaml` ships with `signing: { mode: hardware }` dormant until a signer registry is initialized. No `signers.jsonl` is committed in this example, so `agboss gate check pull-request --cassettes` runs offline out of the box.
+
+To activate hardware-backed policy signing on your fork:
+
+```bash
+# Enroll the initial hardware-backed signer key
+npx agboss signers init
+
+# Re-enroll or clear local signer state while iterating before the first protected merge
+npx agboss signers reset
+```
