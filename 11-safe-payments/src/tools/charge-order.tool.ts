@@ -11,6 +11,8 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Tool({
   name: "charge-order-tool",
   description: "Charges the order the conversation is about",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: ChargeToolInputDto,
   output: PaymentDto,
   deps: [PaymentOperations, OrderBookService],

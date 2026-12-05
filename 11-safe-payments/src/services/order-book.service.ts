@@ -22,7 +22,11 @@ export type BookingIdentity<F> =
   | { readonly businessKey: string; readonly fingerprint: JsonValue<F>; readonly withoutFingerprint?: never }
   | { readonly businessKey: string; readonly withoutFingerprint: true; readonly fingerprint?: never };
 
-@Injectable({ deps: [Idempotency, OrderBookRepository, TenantContext] })
+@Injectable({
+  effect: "writes-idempotent",
+  reason: "every booking runs inside Idempotency.runOnce under a business key",
+  deps: [Idempotency, OrderBookRepository, TenantContext],
+})
 export class OrderBookService {
   constructor(
     private readonly idempotency: Idempotency,

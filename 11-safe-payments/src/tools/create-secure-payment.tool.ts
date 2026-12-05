@@ -8,6 +8,8 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Tool({
   name: "create-secure-payment-tool",
   description: "Creates the order's 3DS payment",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: ChargeToolInputDto,
   output: PaymentDto,
   deps: [PaymentOperations, OrderBookService],

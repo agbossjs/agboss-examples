@@ -1,10 +1,13 @@
 import { Application, Idempotency, Injectable, TenantContext, type JsonValue } from "@agboss/core";
+import { hours } from "@agboss/core/units";
 import { OrderBookRepository } from "../../src/repositories/order-book.repository.js";
 import { OrderBookService, type BookingIdentity } from "../../src/services/order-book.service.js";
 import { ApprovalInboxChannel } from "../../src/channels/approval-inbox.channel.js";
 import { AwaitedOutcomeChannel } from "../../src/channels/awaited-outcome.channel.js";
 import { OpenRouterModelProvider } from "../../src/model-providers/openrouter.model-provider.js";
-import { SAFE_PAYMENTS_BUDGETS, SAFE_PAYMENTS_PROVIDERS } from "../../src/safe-payments.application.js";
+import { RightPaymentOperations } from "../../src/payments/right-payment-operations.js";
+import { SAFE_PAYMENTS_BUDGETS } from "../../src/safe-payments.application.js";
+import { OnCallLogService } from "../../src/services/on-call-log.service.js";
 import { SafePaymentsDatabaseStorage } from "../../src/storages/safe-payments.database-storage.js";
 import { CheckoutWorkflow } from "../../src/workflows/checkout/checkout.workflow.js";
 
@@ -13,7 +16,11 @@ import { CheckoutWorkflow } from "../../src/workflows/checkout/checkout.workflow
  * tells its driver and waits, forever: the driver `SIGKILL`s it there (PS2: the charge answered,
  * its booking, the step's end, never written).
  */
-@Injectable({ deps: [Idempotency, OrderBookRepository, TenantContext] })
+@Injectable({
+  effect: "writes-idempotent",
+  reason: "delegates bookings to OrderBookService.once inside Idempotency.runOnce",
+  deps: [Idempotency, OrderBookRepository, TenantContext],
+})
 export class PodOrderBookService extends OrderBookService {
   override async once<T, F = never>(
     name: string,
@@ -34,10 +41,14 @@ export class PodOrderBookService extends OrderBookService {
   version: "1.0.0",
   storage: SafePaymentsDatabaseStorage,
   modelProvider: OpenRouterModelProvider,
+  defaults: {
+    models: { maxTokens: 2048 },
+    actions: { timeout: hours(24) },
+  },
   channels: [ApprovalInboxChannel, AwaitedOutcomeChannel],
   workflows: [CheckoutWorkflow],
   budgets: SAFE_PAYMENTS_BUDGETS,
-  providers: [...SAFE_PAYMENTS_PROVIDERS, PodOrderBookService],
+  providers: [OpenRouterModelProvider, RightPaymentOperations, OnCallLogService, PodOrderBookService],
 })
 export class PodApplication {}
 

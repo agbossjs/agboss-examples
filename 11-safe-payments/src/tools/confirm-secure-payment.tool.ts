@@ -13,6 +13,8 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Tool({
   name: "confirm-secure-payment-tool",
   description: "Confirms the order's 3DS payment once the customer completed it",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: ChargeToolInputDto,
   output: PaymentDto,
   approval: ThreeDsOutcomeToolApproval,

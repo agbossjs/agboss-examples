@@ -5,6 +5,7 @@ import { StockReservationDto } from "../dto/stock-reservation.dto.js";
 @Action({
   name: "release-stock-action",
   description: "Releases the reserved stock",
+  effect: "idempotent",
   input: { reservation: StockReservationDto },
 })
 export class ReleaseStockAction implements ActionHandler<ReleaseStockAction> {

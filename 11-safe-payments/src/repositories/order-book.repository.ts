@@ -46,7 +46,7 @@ const ORDER_COLUMNS =
  * holder that lost its lease writes nothing. Every row is a tenant's: the tenant is
  * given explicitly, part of the key, never defaulted.
  */
-@Injectable({ deps: [SqliteConnection] })
+@Injectable({ effect: "writes-db", deps: [SqliteConnection] })
 export class OrderBookRepository {
   constructor(private readonly sqliteConnection: SqliteConnection) {
     sqliteConnection.ensureSchema("safe-payments-orders-v2", SCHEMA);

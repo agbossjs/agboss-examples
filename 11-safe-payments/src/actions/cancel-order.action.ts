@@ -26,6 +26,8 @@ function isConflict(error: unknown): boolean {
 @Action({
   name: "cancel-order-action",
   description: "Voids the order's authorization, or refunds it once it was captured",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: { disposition: DispositionRequestDto },
   output: MovementDto,
   deps: [PaymentOperations, OrderBookService, OrderBookRepository],

@@ -14,6 +14,8 @@ import type { StubEvent } from "../stub/stub-gateway.types.js";
 @Action({
   name: "apply-gateway-event-action",
   description: "Applies a gateway event to the order, once per event",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: { event: GatewayEventDto },
   output: OrderStatusDto,
   deps: [PaymentOperations, OrderBookService, OrderBookRepository],

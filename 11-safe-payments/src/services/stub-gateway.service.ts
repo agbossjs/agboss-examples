@@ -14,9 +14,13 @@ export const stubGatewayEnv = defineEnv({
   webhookSecret: secret.optional("STUB_WEBHOOK_SECRET"),
 });
 
-@Injectable({ deps: [stubGatewayEnv] })
+@Injectable({ effect: "writes-external", deps: [stubGatewayEnv] })
 export class StubGatewayService {
   constructor(protected readonly stub: InferEnv<typeof stubGatewayEnv>) {}
+
+  get baseUrl(): string {
+    return this.stub.url;
+  }
 
   client(): StubGatewayClient {
     return new StubGatewayClient(this.stub.url);

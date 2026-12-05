@@ -3,7 +3,7 @@ import { hours, seconds } from "@agboss/core/units";
 import { OrderBookRepository } from "../repositories/order-book.repository.js";
 import { OrderBookService } from "../services/order-book.service.js";
 import { StubGatewayService } from "../services/stub-gateway.service.js";
-import { StubGatewayError, type StubGatewayClient } from "../stub/stub-gateway.client.js";
+import { StubGatewayClient, StubGatewayError } from "../stub/stub-gateway.client.js";
 import type { StubCharge, StubEvent, StubMovement } from "../stub/stub-gateway.types.js";
 import {
   PaymentOperations,
@@ -160,7 +160,7 @@ export class YourPaymentOperations extends PaymentOperations {
   }
 
   override async refund(refund: PaymentRefund): Promise<StubMovement> {
-    const client = this.stubGatewayService.client();
+    const baseUrl = this.stubGatewayService.baseUrl;
     const { result } = await this.idempotency.sendOnce({
       name: "refund",
       // one key for every path that refunds this payment: the undo, an operator, the customer (PS19)
@@ -170,10 +170,12 @@ export class YourPaymentOperations extends PaymentOperations {
       request: { chargeId: refund.chargeId, amountCents: refund.amountCents },
       ...CALL_BOUNDS,
       send: (call) =>
-        client.refund(refund.chargeId, refund.amountCents, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
+        this.stubGatewayService
+          .client()
+          .refund(refund.chargeId, refund.amountCents, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
       // the charge's refunds: its record, not the key (#795)
       recovery: OutboundRecovery.permanentLookup(async (lookup) => {
-        const refunds = await client.refundsOf(refund.chargeId, { signal: lookup.signal });
+        const refunds = await new StubGatewayClient(baseUrl).refundsOf(refund.chargeId, { signal: lookup.signal });
         const found = refunds[refund.refundNumber - 1];
         return found === undefined ? Reconciliation.notExecuted() : Reconciliation.completed(found);
       }),

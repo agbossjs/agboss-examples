@@ -8,6 +8,8 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Action({
   name: "refund-payment-action",
   description: "Refunds part of a payment, once whoever asks",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: { refund: RefundRequestDto },
   output: MovementDto,
   deps: [PaymentOperations, OrderBookService],

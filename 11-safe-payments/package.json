@@ -9,10 +9,11 @@
     "application": "src/safe-payments.application.ts"
   },
   "scripts": {
+    "postinstall": "agboss check --sync-only",
     "types": "agboss check",
     "describe": "agboss describe",
     "lint": "eslint .",
-    "check": "agboss check --application scenarios/processes/pod.application.ts --strict --cassettes && agboss check --strict --cassettes && tsc --noEmit && eslint .",
+    "check": "agboss check --application scenarios/processes/pod.application.ts && agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     "test": "vitest run",
     "demo": "tsx src/scripts/demo.ts",
     "check:yours": "vitest run tests/your-step/check-yours.test.ts"

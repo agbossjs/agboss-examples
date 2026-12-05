@@ -9,6 +9,8 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Tool({
   name: "approved-charge-tool",
   description: "Charges the order once the customer approves it",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: ChargeToolInputDto,
   output: PaymentDto,
   approval: CheckoutApprovalToolApproval,

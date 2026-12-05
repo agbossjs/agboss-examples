@@ -8,6 +8,8 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Action({
   name: "capture-shipment-action",
   description: "Captures one shipment of the order's authorization",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: { capture: CaptureRequestDto },
   output: MovementDto,
   deps: [PaymentOperations, OrderBookService],
