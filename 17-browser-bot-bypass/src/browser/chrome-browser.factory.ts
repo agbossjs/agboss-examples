@@ -26,7 +26,7 @@ const portOf = (context: StealthContext): PortContext => ({
  * Real Google Chrome, headed, through the vendored `createStealthBrowser` pieces over
  * rebrowser-playwright. Needs Chrome installed and a display (Xvfb on a server). CI never reaches it.
  */
-@Injectable()
+@Injectable({ effect: "reads" })
 export class ChromeBrowserFactory extends BrowserFactory {
   async launch({ launchArgs }: LaunchOptions): Promise<PortBrowser> {
     const browser = await launchStealthBrowser({ headless: false, launchArgs });

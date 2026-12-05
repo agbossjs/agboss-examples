@@ -12,7 +12,7 @@ import { StealthBrowserServer } from "./stealth-browser.server.js";
   input: PageRequestDto,
   output: PageTextDto,
   timeout: seconds(40),
-  readOnly: true,
+  effect: "read-only",
   deps: [ExecutionContext, StealthBrowserServer, StealthBrowser],
 })
 export class OpenPageStealthViaMcp implements ToolHandler<PageRequestDto, PageTextDto> {

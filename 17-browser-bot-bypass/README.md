@@ -61,7 +61,7 @@ export class StealthBrowser implements OnDestroy {   // `deps: [StealthBrowser]`
 npm ci
 npm run demo       # offline, $0, a fake browser: both ways read a page, 127.0.0.1 is refused, the browser closes with the app
 npm test           # the same, asserted
-npm run check      # agboss check --strict --cassettes + tsc + eslint
+npm run check      # agboss check + agboss gate check pull-request + tsc + eslint
 npm run demo:live  # the manual run of §5: real Chrome, a display, a cheap model
 ```
 
@@ -108,3 +108,17 @@ src/mcp/stealth-browser.server.ts        @McpServer over stdio; open-page-stealt
 - **What the tests do not prove**: that real Chrome with these patches passes a given detector. The helper
   measured that itself on 2026-06-10 and 2026-08-27 on macOS; detectors change.
 - **What stays yours**: which origins to list, the Chrome and display, the sites' terms, and the law.
+
+## 8. Policy Signing (Day-0 Dormant Hardware Mode)
+
+`gates.yaml` ships with `signing: { mode: hardware }` dormant until a signer registry is initialized. No `signers.jsonl` is committed in this example so `agboss gate check pull-request --cassettes` runs offline out of the box.
+
+To activate hardware-backed policy signing on your fork:
+
+```bash
+# Enroll the initial hardware-backed signer key (Touch ID / YubiKey / SSH sk-* key)
+npx agboss signers init
+
+# Re-enroll or clear local signer state while iterating before the first protected merge
+npx agboss signers reset
+```

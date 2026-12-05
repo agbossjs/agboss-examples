@@ -41,20 +41,29 @@ export interface FakeRecord {
   closed: boolean;
 }
 
-/**
- * A browser that is not one: a scripted web (`FAKE_WEB`) behind the same narrow surface the real
- * Chrome satisfies. It runs the context's route handler on every navigation the way a browser does
- * — so the allowlist the application installs is exercised — and records what happened. Chrome is
- * never started: CI needs no Chrome and no display.
- */
-@Injectable()
-export class FakeBrowserFactory extends BrowserFactory {
-  readonly record: FakeRecord = { launches: [], contextsOpened: 0, contextsClosed: 0, routes: 0, navigations: [], fetched: [], closed: false };
-  /** The next launch fails with this (the browser could not start). */
-  failLaunchWith: Error | undefined;
+/** Plain session behind `FakeBrowserFactory`: records fake navigations outside the `@Injectable` wrapper. */
+class FakeBrowserSession {
+  readonly record: FakeRecord = {
+    launches: [],
+    contextsOpened: 0,
+    contextsClosed: 0,
+    routes: 0,
+    navigations: [],
+    fetched: [],
+    closed: false,
+  };
+  private failError: Error | undefined;
+
+  get failLaunchWith(): Error | undefined {
+    return this.failError;
+  }
+
+  setFailLaunchWith(error: Error | undefined): void {
+    this.failError = error;
+  }
 
   launch(options: LaunchOptions): Promise<PortBrowser> {
-    if (this.failLaunchWith !== undefined) return Promise.reject(this.failLaunchWith);
+    if (this.failError !== undefined) return Promise.reject(this.failError);
     this.record.launches.push(options);
     let connected = true;
     const record = this.record;
@@ -67,6 +76,34 @@ export class FakeBrowserFactory extends BrowserFactory {
       },
       isConnected: () => connected,
     });
+  }
+}
+
+/**
+ * A browser that is not one: a scripted web (`FAKE_WEB`) behind the same narrow surface the real
+ * Chrome satisfies. It runs the context's route handler on every navigation the way a browser does
+ * — so the allowlist the application installs is exercised — and records what happened. Chrome is
+ * never started: CI needs no Chrome and no display.
+ */
+@Injectable({ effect: "reads" })
+export class FakeBrowserFactory extends BrowserFactory {
+  private readonly session = new FakeBrowserSession();
+
+  get record(): FakeRecord {
+    return this.session.record;
+  }
+
+  /** The next launch fails with this (the browser could not start). */
+  get failLaunchWith(): Error | undefined {
+    return this.session.failLaunchWith;
+  }
+
+  set failLaunchWith(error: Error | undefined) {
+    this.session.setFailLaunchWith(error);
+  }
+
+  launch(options: LaunchOptions): Promise<PortBrowser> {
+    return this.session.launch(options);
   }
 }
 

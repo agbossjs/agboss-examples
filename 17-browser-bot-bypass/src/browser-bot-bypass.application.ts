@@ -20,6 +20,9 @@ import { StealthWorkflow } from "./workflows/stealth/stealth.workflow.js";
   name: "browser-bot-bypass-application",
   version: "1.0.0",
   modelProvider: OpenRouterModelProvider,
+  defaults: {
+    models: { maxTokens: 2048 },
+  },
   storage: BrowserBotBypassDatabaseStorage, // every store on one SQLite file, with the PII key
   workflows: [StealthWorkflow, McpStealthWorkflow],
   providers: [OpenRouterModelProvider, browserFactoryClass(), StealthBrowser],
