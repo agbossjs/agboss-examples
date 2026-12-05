@@ -85,7 +85,7 @@ delivery and no ledger entry, and its batch finished counting it.
 Offline, no key, no cluster (R4):
 
 ```bash
-npm run check       # agboss check --strict --cassettes on both applications, tsc, eslint
+npm run check       # agboss check on both applications, agboss gate check pull-request, tsc, eslint
 npm test            # the verification and its sabotage cases, the job step, a batch on two instances,
                     # the stub, the source rules (AC6), the manifests' budget, the scrape and scale rules
 npm run demo        # two instances on one SQLite file: a batch (one job rejected), /metrics, verified
@@ -201,3 +201,17 @@ tests/                                 offline proofs (see Commands)
   are the fault suite's (agbossjs/agboss#484) and the operator guide's, not this run's.
 - PostgreSQL here is a demo `emptyDir`: a pod restart of the database loses everything. Production
   needs a managed or replicated database with durable storage.
+
+## 9. Policy Signing (Day-0 Dormant Hardware Mode)
+
+`gates.yaml` ships with `signing: { mode: hardware }` dormant until a signer registry is initialized. No `signers.jsonl` is committed in this example, so `agboss gate check pull-request --cassettes` runs offline out of the box.
+
+To activate hardware-backed policy signing on your fork:
+
+```bash
+# Enroll the initial hardware-backed signer key
+npx agboss signers init
+
+# Re-enroll or clear local signer state while iterating before the first protected merge
+npx agboss signers reset
+```

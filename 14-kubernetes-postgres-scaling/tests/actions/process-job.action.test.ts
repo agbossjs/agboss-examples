@@ -18,6 +18,7 @@ import { ledgerStubForFile } from "../support/stub.js";
 const stub = ledgerStubForFile();
 instancesFilePerTest();
 const local = () => ({
+  allowNetwork: ["127.0.0.1"],
   env: configureEnv(scalingEnv, {
     ledgerUrl: stub.current().url,
     podName: "pod-under-test",
