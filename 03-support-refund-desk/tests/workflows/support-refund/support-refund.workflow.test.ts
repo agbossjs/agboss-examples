@@ -113,5 +113,7 @@ describe("SupportRefundWorkflow — End-to-End Scenarios (PII, Langfuse OTel, Gu
     expect(res.htmlReport.containsSuiteTitle).toBe(true);
     expect(res.htmlReport.containsMaskedEmailToken).toBe(true);
     expect(res.htmlReport.rawEmailLeakedInHtml).toBe(false);
-  }, 30_000);
+  // Seven sequential `agboss eval` / `generate` child processes (each boots the CLI and runs the offline suite):
+  // ~25 s on both the 0.1.1-era and the 0.1.2 core when the machine is loaded, so 30 s left no headroom.
+  }, 120_000);
 });
