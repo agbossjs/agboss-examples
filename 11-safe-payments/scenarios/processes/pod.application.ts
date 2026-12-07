@@ -1,7 +1,8 @@
-import { Application, Idempotency, Injectable, TenantContext, type JsonValue } from "@agboss/core";
+import { Application, Idempotency, Injectable, TenantContext } from "@agboss/core";
 import { hours } from "@agboss/core/units";
+import { OrderBookLookupRepository } from "../../src/repositories/order-book-lookup.repository.js";
 import { OrderBookRepository } from "../../src/repositories/order-book.repository.js";
-import { OrderBookService, type BookingIdentity } from "../../src/services/order-book.service.js";
+import { OrderBookService } from "../../src/services/order-book.service.js";
 import { ApprovalInboxChannel } from "../../src/channels/approval-inbox.channel.js";
 import { AwaitedOutcomeChannel } from "../../src/channels/awaited-outcome.channel.js";
 import { OpenRouterModelProvider } from "../../src/model-providers/openrouter.model-provider.js";
@@ -18,20 +19,15 @@ import { CheckoutWorkflow } from "../../src/workflows/checkout/checkout.workflow
  */
 @Injectable({
   effect: "writes-idempotent",
-  reason: "delegates bookings to OrderBookService.once inside Idempotency.runOnce",
-  deps: [Idempotency, OrderBookRepository, TenantContext],
+  reason: "delegates bookings to OrderBookService inside Idempotency.runOnce",
+  deps: [Idempotency, OrderBookRepository, OrderBookLookupRepository, TenantContext],
 })
 export class PodOrderBookService extends OrderBookService {
-  override async once<T, F = never>(
-    name: string,
-    identity: BookingIdentity<F>,
-    work: () => (T & JsonValue<T>) | Promise<T & JsonValue<T>>,
-  ): Promise<T> {
+  protected override async beforeEffect(name: string): Promise<void> {
     if (name === process.env.POD_HOLD_EFFECT) {
       process.send?.({ at: `effect:${name}` });
       await new Promise<never>(() => undefined);
     }
-    return super.once(name, identity, work);
   }
 }
 

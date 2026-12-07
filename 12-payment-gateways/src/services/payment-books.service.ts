@@ -1,16 +1,7 @@
 import { Idempotency, Injectable, TenantContext } from "@agboss/core";
 import { hours } from "@agboss/core/units";
+import { BooksLookupRepository } from "../repositories/books-lookup.repository.js";
 import { BooksRepository } from "../repositories/books.repository.js";
-
-/** A refund or a capture named a payment that is not the order's: refused before anything is sent. */
-export class PaymentOwnershipError extends Error {
-  static readonly code = "payments.not-the-orders-payment";
-
-  constructor(readonly orderId: string) {
-    super(`the payment named is not order ${orderId}'s: nothing was refunded or captured`);
-    this.name = "PaymentOwnershipError";
-  }
-}
 
 /**
  * The shop's record of which order each gateway payment belongs to — written when the charge
@@ -21,12 +12,13 @@ export class PaymentOwnershipError extends Error {
 @Injectable({
   effect: "writes-idempotent",
   reason: "books order payment inside Idempotency.runOnce under payment:<id>",
-  deps: [Idempotency, BooksRepository, TenantContext],
+  deps: [Idempotency, BooksRepository, BooksLookupRepository, TenantContext],
 })
 export class PaymentBooksService {
   constructor(
     private readonly idempotency: Idempotency,
     private readonly booksRepository: BooksRepository,
+    private readonly booksLookupRepository: BooksLookupRepository,
     private readonly tenantContext: TenantContext,
   ) {}
 
@@ -43,9 +35,8 @@ export class PaymentBooksService {
     });
   }
 
-  /** Throws `PaymentOwnershipError` unless the payment is this tenant's order's. */
+  /** Throws `PaymentOwnershipError` (the lookup's) unless the payment is this tenant's order's. */
   assertOrdersPayment(orderId: string, paymentId: string): void {
-    if (!this.booksRepository.isOrdersPayment(paymentId, orderId, this.tenantContext.tenantId))
-      throw new PaymentOwnershipError(orderId);
+    this.booksLookupRepository.assertOrdersPayment(this.tenantContext.tenantId, orderId, paymentId);
   }
 }

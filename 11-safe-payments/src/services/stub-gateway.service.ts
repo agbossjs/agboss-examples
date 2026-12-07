@@ -14,6 +14,24 @@ export const stubGatewayEnv = defineEnv({
   webhookSecret: secret.optional("STUB_WEBHOOK_SECRET"),
 });
 
+/** The part of the gateway's client that only reads: what a recovery or an event handler may ask. */
+export type StubGatewayLookupClient = Pick<StubGatewayClient, "getCharge" | "findByReference" | "refundsOf">;
+
+/**
+ * The gateway's reads (agbossjs/agboss#1459): a charge's status, a lookup by reference, a charge's
+ * refunds. A facade that owns `Idempotency` asks them outside `sendOnce`'s `send` — in a `recovery`, or
+ * to read a charge's status — so they are a service of their own that says `reads`; the writing
+ * `StubGatewayService` below is reached only inside `send`.
+ */
+@Injectable({ effect: "reads", deps: [stubGatewayEnv] })
+export class StubGatewayLookupService {
+  constructor(private readonly stub: InferEnv<typeof stubGatewayEnv>) {}
+
+  lookup(): StubGatewayLookupClient {
+    return new StubGatewayClient(this.stub.url);
+  }
+}
+
 @Injectable({ effect: "writes-external", deps: [stubGatewayEnv] })
 export class StubGatewayService {
   constructor(protected readonly stub: InferEnv<typeof stubGatewayEnv>) {}

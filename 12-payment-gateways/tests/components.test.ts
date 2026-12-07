@@ -13,11 +13,11 @@ import { ShipOrderAction } from "../src/actions/ship-order.action.js";
 import { GatewaysApplicationDailyBudget } from "../src/budgets/application-daily.budget.js";
 import { GatewaysExecutionBudget } from "../src/budgets/execution.budget.js";
 import { GatewaysTenantDailyBudget } from "../src/budgets/tenant-daily.budget.js";
-import { CarrierRefusedError } from "../src/errors.js";
+import { CarrierRefusedError, PaymentOwnershipError } from "../src/errors.js";
 import { GatewayPayments } from "../src/gateway-payments.js";
 import { BooksLookupRepository } from "../src/repositories/books-lookup.repository.js";
 import { BooksRepository } from "../src/repositories/books.repository.js";
-import { PaymentBooksService, PaymentOwnershipError } from "../src/services/payment-books.service.js";
+import { PaymentBooksService } from "../src/services/payment-books.service.js";
 
 function memorySqliteConnection(): SqliteConnection {
   const database = new DatabaseSync(":memory:");
@@ -69,7 +69,7 @@ class FakeGatewayPayments extends GatewayPayments {
 })
 class FakePaymentBooksService extends PaymentBooksService {
   constructor() {
-    super(undefined as never, undefined as never, undefined as never);
+    super(undefined as never, undefined as never, undefined as never, undefined as never);
   }
 
   override book(orderId: string, paymentId: string): Promise<void> {
@@ -249,10 +249,10 @@ describe("12-payment-gateways — Actions, Books Services & Budgets", () => {
     const booksRunner = testService(PaymentBooksService);
     const mockRepo = booksRunner.mockService(BooksRepository);
     mockRepo.bookPayment.mockReturnValue({ orderId: "ord-1" });
-    mockRepo.isOrdersPayment.mockImplementation(
-      (paymentId: string, orderId: string, tenantId: string) =>
-        paymentId === "pi_1" && orderId === "ord-1" && tenantId === "default",
-    );
+    const mockLookup = booksRunner.mockService(BooksLookupRepository);
+    mockLookup.assertOrdersPayment.mockImplementation((tenantId: string, orderId: string, paymentId: string) => {
+      if (!(paymentId === "pi_1" && orderId === "ord-1" && tenantId === "default")) throw new PaymentOwnershipError(orderId);
+    });
 
     await booksRunner.run((svc) => svc.book("ord-1", "pi_1"));
     await booksRunner.run((svc) => svc.book("ord-1", "pi_1"));

@@ -31,14 +31,6 @@ export class BooksRepository {
     return { orderId: payment.orderId };
   }
 
-  /** Whether a gateway payment is this tenant's order's, by the shop's own books. */
-  isOrdersPayment(paymentId: string, orderId: string, tenantId: string): boolean {
-    const row = this.sqliteConnection.database
-      .prepare("SELECT order_id AS orderId FROM order_payments WHERE tenant_id = ? AND payment_id = ?")
-      .get(tenantId, paymentId);
-    return row?.["orderId"] === orderId;
-  }
-
   /** How many events of a tenant's order were applied. */
   applied(tenantId: string, orderId: string): number {
     return this.appliedIn(this.sqliteConnection.database, tenantId, orderId);

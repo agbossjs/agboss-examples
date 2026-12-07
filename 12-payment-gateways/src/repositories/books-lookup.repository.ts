@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { Injectable } from "@agboss/core";
 import { SqliteConnection } from "@agboss/core/stores";
-import { PaymentOwnershipError } from "../services/payment-books.service.js";
+import { PaymentOwnershipError } from "../errors.js";
 
 const SCHEMA: string = readFileSync(new URL("../sql/books.sql", import.meta.url), "utf8");
 

@@ -19,7 +19,8 @@ import { CarrierRefusedError } from "../../src/errors/carrier-refused.error.js";
 import { PaymentDeclinedError, PaymentOperations } from "../../src/payments/payment-operations.js";
 import { OrderBookLookupRepository } from "../../src/repositories/order-book-lookup.repository.js";
 import { OrderBookRepository, type OrderRow } from "../../src/repositories/order-book.repository.js";
-import { ChargeOwnershipError, OrderBookService } from "../../src/services/order-book.service.js";
+import { ChargeOwnershipError } from "../../src/errors/charge-ownership.error.js";
+import { OrderBookService } from "../../src/services/order-book.service.js";
 import type { StubCharge, StubMovement } from "../../src/stub/stub-gateway.types.js";
 
 const OK_CHARGE: StubCharge = {
@@ -80,7 +81,7 @@ class FakePaymentOperations extends PaymentOperations {
 })
 class FakeOrderBookService extends OrderBookService {
   constructor() {
-    super(undefined as never, undefined as never, undefined as never);
+    super(undefined as never, undefined as never, undefined as never, undefined as never);
   }
   override get tenantId(): string {
     return "default";

@@ -6,9 +6,8 @@ import {
   Idempotency,
 } from "@agboss/core";
 import { SqliteConnection } from "@agboss/core/stores";
-import { OrderBookRepository } from "../../repositories/order-book.repository.js";
 import { OrderBookService } from "../../services/order-book.service.js";
-import { StubGatewayService } from "../../services/stub-gateway.service.js";
+import { StubGatewayLookupService, StubGatewayService } from "../../services/stub-gateway.service.js";
 import type { StubCharge } from "../../stub/stub-gateway.types.js";
 import type { ChargeOrder } from "../payment-operations.js";
 import { RightPaymentOperations } from "../right-payment-operations.js";
@@ -21,19 +20,19 @@ const LOCK_FOR = 30_000;
  * whose clock runs 300 s ahead sees a live lock as expired, takes it, and charges too.
  */
 @Injectable({
-  deps: [Idempotency, StubGatewayService, OrderBookService, OrderBookRepository, Clock, SqliteConnection, ApplicationContext],
+  deps: [Idempotency, StubGatewayService, OrderBookService, StubGatewayLookupService, Clock, SqliteConnection, ApplicationContext],
 })
 export class HomemadeLockPaymentOperations extends RightPaymentOperations {
   constructor(
     idempotency: Idempotency,
     stubGatewayService: StubGatewayService,
     orderBookService: OrderBookService,
-    orderBookRepository: OrderBookRepository,
+    stubGatewayLookup: StubGatewayLookupService,
     private readonly clock: Clock,
     private readonly sqliteConnection: SqliteConnection,
     private readonly applicationContext: ApplicationContext,
   ) {
-    super(idempotency, stubGatewayService, orderBookService, orderBookRepository);
+    super(idempotency, stubGatewayService, orderBookService, stubGatewayLookup);
     sqliteConnection.ensureSchema(
       "homemade-locks",
       "CREATE TABLE IF NOT EXISTS homemade_locks (order_id TEXT PRIMARY KEY, holder TEXT NOT NULL, expires_at INTEGER NOT NULL);",

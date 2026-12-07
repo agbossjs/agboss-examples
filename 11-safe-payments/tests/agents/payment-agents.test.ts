@@ -27,7 +27,7 @@ import { PaymentAuditObserver } from "../../src/observers/payment-audit.observer
 import { OrderBookLookupRepository } from "../../src/repositories/order-book-lookup.repository.js";
 import { OrderBookRepository } from "../../src/repositories/order-book.repository.js";
 import { OnCallLogService } from "../../src/services/on-call-log.service.js";
-import { ChargeOwnershipError } from "../../src/services/order-book.service.js";
+import { ChargeOwnershipError } from "../../src/errors/charge-ownership.error.js";
 import { SafePaymentsDatabaseStorage } from "../../src/storages/safe-payments.database-storage.js";
 import { ApprovedChargeTool } from "../../src/tools/approved-charge.tool.js";
 import { ChargeOrderTool } from "../../src/tools/charge-order.tool.js";

@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { Injectable } from "@agboss/core";
 import { SqliteConnection } from "@agboss/core/stores";
-import { ChargeOwnershipError } from "../services/order-book.service.js";
+import { ORDER_COLUMNS, rowOf, type OrderRow } from "./order-book.repository.js";
+import { ChargeOwnershipError } from "../errors/charge-ownership.error.js";
 
 const SCHEMA: string = readFileSync(new URL("../sql/orders.sql", import.meta.url), "utf8");
 
@@ -17,5 +18,13 @@ export class OrderBookLookupRepository {
       .prepare("SELECT charge_id AS chargeId FROM orders WHERE tenant_id = ? AND order_id = ?")
       .get(tenantId, orderId);
     if (row?.chargeId !== chargeId) throw new ChargeOwnershipError(orderId);
+  }
+
+  order(tenantId: string, orderId: string): OrderRow | undefined {
+    return rowOf(
+      this.sqliteConnection.database
+        .prepare(`SELECT ${ORDER_COLUMNS} FROM orders WHERE tenant_id = ? AND order_id = ?`)
+        .get(tenantId, orderId),
+    );
   }
 }
