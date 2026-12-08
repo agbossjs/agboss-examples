@@ -3,11 +3,11 @@
   "apiLine": "0.1",
   "revision": 0,
   "files": {
-    "SKILL.md": "sha256-082edd5f6e1cc65d9c305cff37e1218c220ea9aa43e157a1d590449a0c884b7f",
-    "playbooks/01-production-readiness-and-erasure.md": "sha256-73a180bb1eb4c4cecf29cc3d73dbd554d1be4c039b41643c73ff0adc0335fb4f",
-    "playbooks/02-trace-mining-and-judge-first.md": "sha256-d5bc3aa857c8896c40e76035ac86fc7cade595161b358a80b9bf7a83e444b99f",
+    "SKILL.md": "sha256-36d68cea890baca679a1b2554a6df163faee4604ea369ba46436b0e1d0ada097",
+    "playbooks/01-production-readiness-and-erasure.md": "sha256-f66e35d54dfbe42e0584659b4a4104702f8ae0dec8e0e58ad4699e8f8ec7831f",
+    "playbooks/02-trace-mining-and-judge-first.md": "sha256-ca56720917ca94609cabbe869ae0ceec40f5d17d0227a7bfbf84d80ef92821bf",
     "playbooks/03-graph-refactoring-and-holds.md": "sha256-8ef169f8321657f55ce956a4ffe04e52e11d0d1b86e2b2e040ac577e75a258a8",
-    "playbooks/04-dataset-migrations-and-retirement.md": "sha256-84559008f2eee3217c25465c5d178ba8fde87b14ace41845e00554d2fa669745",
+    "playbooks/04-dataset-migrations-and-retirement.md": "sha256-9f8a76e0fb3d0ea5751572e91f860b941fff50957f020838906bffe233b3d67e",
     "playbooks/05-model-upgrades-and-prompt-diets.md": "sha256-782bf439595a475e786718c30a4e8aa939e016cd96546bcf5050959a1f83d595"
   }
 }
