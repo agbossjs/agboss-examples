@@ -9,7 +9,7 @@
   },
   "mongodb": {
     "repository": "agbossjs/mongodb",
-    "sha": "0d5f51f46d776065323bf9de2068af668a72bbd2"
+    "sha": "82e980113f3b56373f72f2175ca5ee47faf6f523"
   },
   "redis": {
     "repository": "agbossjs/redis",
