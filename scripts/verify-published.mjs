@@ -11,6 +11,7 @@
  * Never silently falls back from --live-registry to local tarballs.
  * Writes `.packed/published-verification.json` with explicit PASSED / FAILED / NOT_RUN / BLOCKED statuses.
  */
+import { isHelpEnvelope } from "./help-envelope.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -1052,7 +1053,7 @@ function runMain() {
       encoding: "utf8",
     }).trim();
     const parsedHelpJson = JSON.parse(helpJsonOut);
-    if (parsedHelpJson.command !== "help" || !Array.isArray(parsedHelpJson.result)) {
+    if (!isHelpEnvelope(parsedHelpJson)) {
       baseReport.checks.cliBinVersion = "failed";
       throw new Error(`'agboss help --json' did not return valid CLI command envelope`);
     }
