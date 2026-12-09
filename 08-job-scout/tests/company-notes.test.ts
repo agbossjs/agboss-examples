@@ -1,7 +1,7 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect } from "vitest";
+import { afterAll, describe, expect } from "vitest";
 import { provide } from "@agboss/core";
 import { callTool, replyWith, routeTo, testWith } from "@agboss/core/testing";
 import { JobScoutApplication } from "../src/job-scout.application.js";
@@ -15,11 +15,15 @@ import { SearchCompanyNotes } from "../src/tools/search-company-notes.tool.js";
 // the index file lives in a temp folder, never in ~/.langgraph-agents; the first retrieval of the
 // tenant builds it whole from the notes (a source is created by the application, so the tests go
 // through its tool and its agent, not through a hand-made instance)
+const notesFolder = mkdtempSync(join(tmpdir(), "notes-"));
+afterAll(() => {
+  rmSync(notesFolder, { recursive: true, force: true });
+});
 const test = testWith(JobScoutApplication, {
   services: [
     provide(NOTES_INDEX, {
       directory: NOTES_DIR,
-      path: join(mkdtempSync(join(tmpdir(), "notes-")), "notes.sqlite"),
+      path: join(notesFolder, "notes.sqlite"),
     }),
   ],
 });

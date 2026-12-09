@@ -10,6 +10,8 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     // a test that asserts nothing proves nothing (#180)
     expect: { requireAssertions: true },
+    // removes the shortlist folder (JOB_SCOUT_DIR below) when the run ends
+    globalSetup: ["./tests/global-teardown.ts"],
     // tests/demo.test.ts runs `npm run demo` as a child process
     testTimeout: 120_000,
     // the shortlist MCP server writes to a temp folder in tests, never to ~/job-scout

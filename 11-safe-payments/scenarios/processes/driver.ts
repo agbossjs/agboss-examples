@@ -1,5 +1,5 @@
 import { fork, type ChildProcess } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -61,7 +61,8 @@ const RECOVERY_BOUND = 150_000;
  */
 export async function onRealProcesses(stub: StubGateway, kind: "ps2" | "ps5"): Promise<ScenarioOutcome> {
   stub.reset({ level: StubLevel.Full, now: () => Date.now() });
-  const sqlitePath = join(mkdtempSync(join(tmpdir(), "safe-payments-pods-")), "stores.sqlite");
+  const folder = mkdtempSync(join(tmpdir(), "safe-payments-pods-"));
+  const sqlitePath = join(folder, "stores.sqlite");
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     SQLITE_PATH: sqlitePath,
@@ -107,5 +108,7 @@ export async function onRealProcesses(stub: StubGateway, kind: "ps2" | "ps5"): P
     stub.release();
     first.process.kill("SIGKILL");
     pods.second?.process.kill("SIGKILL");
+    // the pods' SQLite file goes with them (a killed pod may still be closing it: retried)
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }

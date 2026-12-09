@@ -5,7 +5,7 @@
 // records, the audit log, the outbound calls and the stub's ledger — as the cluster's scenario does.
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "@agboss/core";
@@ -21,7 +21,14 @@ process.env.PII_PSEUDONYM_KEY ??= "local-demo-synthetic-pseudonym-key";
 process.env.IDEMPOTENCY_KEY ??= "kubernetes-postgres-scaling-offline-idempotency-key";
 const stub = await startLedgerStub(0, "127.0.0.1");
 process.env.LEDGER_URL = stub.url;
-process.env.SQLITE_PATH ??= join(mkdtempSync(join(tmpdir(), "agboss-scaling-")), "demo.sqlite");
+if (process.env.SQLITE_PATH === undefined) {
+  const folder = mkdtempSync(join(tmpdir(), "agboss-scaling-"));
+  process.env.SQLITE_PATH = join(folder, "demo.sqlite");
+  // the demo's own folder goes with it, whatever ends the run
+  process.once("exit", () => {
+    rmSync(folder, { recursive: true, force: true });
+  });
+}
 
 const { meterProvider, exporter } = prometheusTelemetry(0);
 const metrics = createServer(metricsHandlerOf(exporter));

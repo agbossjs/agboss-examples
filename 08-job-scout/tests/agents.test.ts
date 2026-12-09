@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { configureEnv, provide, ToolCallStatus } from "@agboss/core";
@@ -203,19 +203,24 @@ describe("job-scout agents, budgets and knowledge base unit tests", () => {
   });
 
   it("CompanyNotes retrieves matching company notes and empty array on unmatched terms", async () => {
-    const runRag = testUnit(CompanyNotes, {
-      services: [
-        provide(NOTES_INDEX, {
-          directory: NOTES_DIR,
-          path: join(mkdtempSync(join(tmpdir(), "notes-unit-")), "notes.sqlite"),
-        }),
-      ],
-    });
-    const hit = await runRag("Fireblocks backend", { topK: 2 });
-    expect(hit.output[0]?.source).toBe("fireblocks.md");
+    const folder = mkdtempSync(join(tmpdir(), "notes-unit-"));
+    try {
+      const runRag = testUnit(CompanyNotes, {
+        services: [
+          provide(NOTES_INDEX, {
+            directory: NOTES_DIR,
+            path: join(folder, "notes.sqlite"),
+          }),
+        ],
+      });
+      const hit = await runRag("Fireblocks backend", { topK: 2 });
+      expect(hit.output[0]?.source).toBe("fireblocks.md");
 
-    const miss = await runRag("zzzzzznonexistentcompanyterm", { topK: 2 });
-    expect(miss.output).toEqual([]);
+      const miss = await runRag("zzzzzznonexistentcompanyterm", { topK: 2 });
+      expect(miss.output).toEqual([]);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   it("ApplicationDailyBudget, TenantDailyBudget, and ExecutionBudget enforce configured USD caps", async () => {
