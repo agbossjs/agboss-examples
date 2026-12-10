@@ -1,6 +1,6 @@
 {
   "name": "mongo-redis",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -20,12 +20,12 @@
     "migrate": "agboss-mongodb migrate"
   },
   "dependencies": {
-    "@agboss/core": "^0.1.1",
-    "@agboss/mongodb": "^0.1.1",
-    "@agboss/redis": "^0.1.1"
+    "@agboss/core": "^0.1.2",
+    "@agboss/mongodb": "^0.1.2",
+    "@agboss/redis": "^0.1.2"
   },
   "devDependencies": {
-    "@agboss/cli": "^0.1.1",
+    "@agboss/cli": "^0.1.2",
     "@eslint/js": "^9.39.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.0.0",

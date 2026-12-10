@@ -1,6 +1,6 @@
 {
   "name": "kubernetes-postgres-scaling",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -24,14 +24,14 @@
     "cluster:down": "node scripts/cluster/down.mjs"
   },
   "dependencies": {
-    "@agboss/core": "^0.1.1",
-    "@agboss/postgres": "^0.1.1",
+    "@agboss/core": "^0.1.2",
+    "@agboss/postgres": "^0.1.2",
     "@opentelemetry/exporter-prometheus": "0.222.0",
     "@opentelemetry/resources": "2.11.0",
     "@opentelemetry/sdk-metrics": "2.11.0"
   },
   "devDependencies": {
-    "@agboss/cli": "^0.1.1",
+    "@agboss/cli": "^0.1.2",
     "@eslint/js": "^9.39.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.0.0",

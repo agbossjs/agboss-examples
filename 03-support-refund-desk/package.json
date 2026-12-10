@@ -1,6 +1,6 @@
 {
   "name": "support-refund-desk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "description": "AGBoss P0 Proof: PII masking & token roundtrip, tool interception, guardrails, memory compaction vs policy drift, and 5-layer evaluation.",
@@ -24,12 +24,12 @@
     "demo:files:live": "tsx scenarios/receipt-live.ts"
   },
   "dependencies": {
-    "@agboss/core": "^0.1.1",
+    "@agboss/core": "^0.1.2",
     "dotenv": "^17.3.1"
   },
   "devDependencies": {
-    "@agboss/cli": "^0.1.1",
-    "@agboss/langfuse": "^0.1.1",
+    "@agboss/cli": "^0.1.2",
+    "@agboss/langfuse": "^0.1.2",
     "@eslint/js": "^9.39.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.13.0",

@@ -2,7 +2,7 @@
   "repository": "agbossjs/agboss",
   "branch": "train-0.1.2",
   "frameworkSha": "02b5ac2820e8b3bc0e0ba0b33dfbbfed15b6072d",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "postgres": {
     "repository": "agbossjs/postgres",
     "sha": "8ac686d85144f9edeecc90a94679182bef18a807"

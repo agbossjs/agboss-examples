@@ -1,6 +1,6 @@
 {
   "name": "path-scope-proof",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -19,14 +19,14 @@
   "dependencies": {
     "@langchain/core": "^1.2.12",
     "@langchain/langgraph": "^1.4.17",
-    "@agboss/core": "^0.1.1",
+    "@agboss/core": "^0.1.2",
     "zod": "^4.6.5"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.0.0",
-    "@agboss/cli": "^0.1.1",
+    "@agboss/cli": "^0.1.2",
     "eslint": "^9.39.0",
     "tsx": "^4.19.0",
     "typescript": "^5.9.3",
