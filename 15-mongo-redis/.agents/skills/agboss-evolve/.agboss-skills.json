@@ -1,9 +1,9 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "apiLine": "0.1",
   "revision": 0,
   "files": {
-    "SKILL.md": "sha256-36d68cea890baca679a1b2554a6df163faee4604ea369ba46436b0e1d0ada097",
+    "SKILL.md": "sha256-cd28d37f866a843cba61742973d578722c93be00ea12ab3eb4015ccdb0e53f05",
     "playbooks/01-production-readiness-and-erasure.md": "sha256-f66e35d54dfbe42e0584659b4a4104702f8ae0dec8e0e58ad4699e8f8ec7831f",
     "playbooks/02-trace-mining-and-judge-first.md": "sha256-ca56720917ca94609cabbe869ae0ceec40f5d17d0227a7bfbf84d80ef92821bf",
     "playbooks/03-graph-refactoring-and-holds.md": "sha256-8ef169f8321657f55ce956a4ffe04e52e11d0d1b86e2b2e040ac577e75a258a8",

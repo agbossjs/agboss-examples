@@ -12,7 +12,7 @@ import { SaveShortlist } from "../src/mcp/save-shortlist.mcp.js";
 
 const test = testWith(JobScoutApplication);
 
-// The assembled workflow's config, tool dependencies and profile are `agboss check --strict` and
+// The assembled workflow's config, tool dependencies and profile are `agboss check` and
 // `agboss describe` territory: the app below is assembled whole (its container creates every
 // component with its constructor dependencies resolved), and each component is asked for by class.
 test("job-scout assembles from its components; constructor dependencies resolved", async ({

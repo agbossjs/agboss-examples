@@ -35,7 +35,7 @@ The guarantees and what they assume: [Guarantees](https://github.com/agbossjs/ag
 
 | Promise | AGBoss mechanism | Proof |
 | --- | --- | --- |
-| **Two backends, one wiring, no `new`** | `storage: { database, cluster }` — the drivers and the lease store the container binds under `EXECUTION_ID_STORE` | `npm run check` (`agboss check --strict` assembles `MongoRedisApplication`); [`tests/stores/store-wiring.test.ts`](./tests/stores/store-wiring.test.ts) › "AC1", "AC3" |
+| **Two backends, one wiring, no `new`** | `storage: { database, cluster }` — the drivers and the lease store the container binds under `EXECUTION_ID_STORE` | `npm run check` (`agboss check` assembles `MongoRedisApplication`); [`tests/stores/store-wiring.test.ts`](./tests/stores/store-wiring.test.ts) › "AC1", "AC3" |
 | **No second lease store** | the storages provide the stores | `tests/stores/store-wiring.test.ts` › "AC2: MongoDB's lease store listed beside the storages …" (`[storage.providers-conflict]`) |
 | **No store chosen outside the drivers** | the storages are the only source of stores | `tests/stores/store-wiring.test.ts` › "AC2: a fenced-effect store …", "… an outbound-call store …" (`[storage.providers-conflict]`), before anything connects |
 | **Children on any instance, each counted once** | `ChildPlacement.AnyWorker` on the Redis child queue, the trees on Redis leases, the state on MongoDB | [`tests/workflows/recount.workflow.test.ts`](./tests/workflows/recount.workflow.test.ts) (offline twin, two instances); [`tests/live/recount.live.test.ts`](./tests/live/recount.live.test.ts) (the real application, two instances, `MONGODB_URL` + `REDIS_URL`) |

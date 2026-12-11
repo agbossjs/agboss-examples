@@ -1,9 +1,9 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.2",
   "apiLine": "0.1",
   "revision": 0,
   "files": {
-    "SKILL.md": "sha256-67afca126682314a2779212ef1a98a277326f74c1d0a21bdd3ff8f3f9278b132",
+    "SKILL.md": "sha256-b6932199ab8349737ef707956a81be079e27ecaf2d365f3c81ceb18f5d294064",
     "references/01-composition-and-architecture.md": "sha256-b5301fda169d21566841e0d0c50ecc0b899564a73cd7c4295d69a35864d86a05",
     "references/02-flow-dsl-all-combinations.md": "sha256-3c800c575cd54c2b87c63b25c80c530e47fcef5a99117811de099059ef07f2c8",
     "references/03-components-di-and-lifecycle.md": "sha256-d91b39adf3814501524d4eaa21b4cd74e159ed3cbaea913e2aa87e20c4c1ba12",
