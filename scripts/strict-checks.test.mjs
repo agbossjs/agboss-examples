@@ -1,9 +1,8 @@
-// agbossjs/agboss#763 AC2 — every example's `npm run check` runs `agboss check --strict --cassettes`
-// on every application it has: a warning (an error under `--strict`) or a stale cassette in any
-// example fails its check, and so the smoke CI. Each `*.application.ts` of a project is named by the
-// project's `agboss.application` or by an `--application` of its check script.
+// agbossjs/agboss#763 AC2 & #1002 — every example's `npm run check` runs `agboss check` on every
+// application it has plus `agboss gate check pull-request --cassettes`, with `gates.yaml` turning
+// language warnings into errors and keeping Day-0 hardware signing dormant until initialized.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
@@ -20,24 +19,52 @@ function applicationsOf(dir, base = dir) {
   });
 }
 
-/** Every `agboss check …` of a script, up to its `&&`. */
-const agbossChecksOf = (script) =>
+/** Every command segment of a script, split on `&&`. */
+const segmentsOf = (script) =>
   script
     .split("&&")
     .map((part) => part.trim())
-    .filter((part) => /^agboss check(\s|$)/.test(part));
+    .filter(Boolean);
 
-describe("#763: every example checks every application strictly, cassettes included", () => {
+/** Every `agboss check …` of a script. */
+const agbossChecksOf = (script) =>
+  segmentsOf(script).filter((part) => /^agboss check(\s|$)/.test(part));
+
+/** Every `agboss gate check …` of a script. */
+const agbossGateChecksOf = (script) =>
+  segmentsOf(script).filter((part) => /^agboss gate check(\s|$)/.test(part));
+
+describe("#763 / #1002: every example checks every application strictly via gates.yaml and gate check", () => {
   for (const project of PROJECTS) {
-    it(`${project.name}: npm run check runs agboss check --strict --cassettes on each application`, () => {
+    it(`${project.name}: npm run check runs agboss check on each application plus agboss gate check pull-request --cassettes`, () => {
       const dir = join(ROOT, project.name);
       const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
+      assert.equal(
+        pkg.scripts.postinstall,
+        "agboss check --sync-only",
+        `${project.name}: postinstall must sync skills via agboss check --sync-only`,
+      );
+
+      const gatesPath = join(dir, "gates.yaml");
+      assert.ok(existsSync(gatesPath), `${project.name}: missing Day-0 gates.yaml`);
+      const gates = readFileSync(gatesPath, "utf8");
+      assert.match(gates, /warnings:\s*error/, `${project.name}: gates.yaml must set language.warnings: error`);
+      assert.match(gates, /mode:\s*hardware/, `${project.name}: gates.yaml must declare Day-0 signing.mode: hardware`);
+      assert.equal(
+        existsSync(join(dir, "signers.jsonl")),
+        false,
+        `${project.name}: Day-0 signing must stay uninitialized (no committed signers.jsonl)`,
+      );
+
       const checks = agbossChecksOf(pkg.scripts.check);
       assert.ok(checks.length > 0, `${project.name}: its check script runs no agboss check`);
-      for (const command of checks) {
-        assert.match(command, /\s--strict(\s|$)/, `${project.name}: "${command}" without --strict`);
+      const gateChecks = agbossGateChecksOf(pkg.scripts.check);
+      assert.ok(gateChecks.length > 0, `${project.name}: its check script runs no agboss gate check`);
+      for (const command of gateChecks) {
+        assert.match(command, /\bpull-request(\s|$)/, `${project.name}: "${command}" without pull-request`);
         assert.match(command, /\s--cassettes(\s|$)/, `${project.name}: "${command}" without --cassettes`);
       }
+
       const checked = new Set(
         checks.map((command) => /--application\s+(\S+)/.exec(command)?.[1] ?? pkg.agboss.application),
       );

@@ -19,5 +19,6 @@ import { HelloAgbossWorkflow } from "./workflows/hello-agboss/hello-agboss.workf
   modelProvider: OpenRouterChatModelProvider, // every model of the application: explicit, no default
   providers: [OpenRouterChatModelProvider],
   budgets: [HelloApplicationDailyBudget, HelloTenantDailyBudget, HelloExecutionBudget],
+  defaults: { models: { maxTokens: 2048 } },
 })
 export class HelloAgbossApplication {}

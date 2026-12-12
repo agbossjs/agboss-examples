@@ -25,8 +25,9 @@ const breaker = CircuitBreakerPolicy.fixed({
     routing: { ignore: ["Inceptron"] },
   }),
   timeout: minutes(2),
+  maxStreamDuration: minutes(5),
   cost: ModelCost.fromResponse(),
-  reasoning: Reasoning.modelDecides(),
+  reasoning: Reasoning.off(),
   promptCaching: PromptCaching.on({
     retention: CacheRetention.FiveMinutes,
     cachedParts: [CachedPart.SystemPrompt, CachedPart.Tools, CachedPart.History],

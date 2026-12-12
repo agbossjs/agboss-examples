@@ -28,6 +28,8 @@ const fillAndSubmit = (request: ContactRequestDto, reference: string): string =>
   input: ContactRequestDto,
   output: ContactReceiptDto,
   timeout: seconds(60),
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside ContactDesk.sendOnce under contact:<reference>",
   deps: [PlaywrightServer, ContactDesk],
 })
 export class SubmitContactViaMcp implements ToolHandler<ContactRequestDto, ContactReceiptDto> {

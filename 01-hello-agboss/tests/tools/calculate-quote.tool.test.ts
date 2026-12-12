@@ -9,7 +9,7 @@ import type { QuoteCalculationOutputDto } from "../../src/dto/quote-calculation-
 import { PricingCatalogService } from "../../src/services/pricing-catalog.service.js";
 import { CalculateQuoteTool } from "../../src/tools/calculate-quote.tool.js";
 
-@Injectable()
+@Injectable({ effect: "reads" })
 class StubPricingCatalogService extends PricingCatalogService {
   constructor() {
     super(

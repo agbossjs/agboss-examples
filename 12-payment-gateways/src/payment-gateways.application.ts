@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { hours } from "@agboss/core/units";
 import { GatewaysApplicationDailyBudget } from "./budgets/application-daily.budget.js";
 import { GatewaysExecutionBudget } from "./budgets/execution.budget.js";
 import { GatewaysTenantDailyBudget } from "./budgets/tenant-daily.budget.js";
@@ -19,6 +20,9 @@ import { RefundWorkflow } from "./workflows/refund/refund.workflow.js";
   name: "payment-gateways-application",
   version: "1.0.0",
   storage: GatewaysDatabaseStorage,
+  defaults: {
+    actions: { timeout: hours(24) },
+  },
   workflows: [CheckoutWorkflow, RefundWorkflow, CaptureWorkflow, GatewayEventWorkflow],
   budgets: [GatewaysApplicationDailyBudget, GatewaysTenantDailyBudget, GatewaysExecutionBudget],
   providers: [StripeGatewayPayments],

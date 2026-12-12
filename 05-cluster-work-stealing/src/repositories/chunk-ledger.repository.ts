@@ -38,7 +38,7 @@ function commitRowOf(row: Record<string, unknown> | undefined): ChunkCommitRow {
  * before it writes; a chunk committed again replays the first commit. The ledger keeps no
  * idempotency key and no fencing table of its own.
  */
-@Injectable({ deps: [SqliteConnection] })
+@Injectable({ deps: [SqliteConnection], effect: "writes-db" })
 export class ChunkLedgerRepository {
   constructor(private readonly sqliteConnection: SqliteConnection) {
     sqliteConnection.ensureSchema("chunk-commits", SCHEMA);

@@ -6,6 +6,8 @@ import { ReleaseStockAction } from "./release-stock.action.js";
 @Action({
   name: "reserve-stock-action",
   description: "Reserves the order's stock",
+  effect: "at-least-once",
+  reason: "stock reservation id is deterministic per order and undone by ReleaseStockAction",
   input: { order: CheckoutRequestDto },
   output: StockReservationDto,
   compensateWith: ReleaseStockAction,

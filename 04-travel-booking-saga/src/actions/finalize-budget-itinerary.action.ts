@@ -8,6 +8,7 @@ import { TravelBookingRequestDto } from "../dto/travel-booking-request.dto.js";
 @Action({
   name: "finalize-budget-itinerary-action",
   description: "Finalizes itinerary after LLM brief generation",
+  effect: "read-only",
   input: {
     request: TravelBookingRequestDto,
     flight: FlightReservationDto,

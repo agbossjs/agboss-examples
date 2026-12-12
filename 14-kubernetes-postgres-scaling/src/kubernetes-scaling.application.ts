@@ -1,5 +1,5 @@
 import { Application } from "@agboss/core";
-import { hours, seconds } from "@agboss/core/units";
+import { hours, minutes, seconds } from "@agboss/core/units";
 import { ScalingAppDailyBudget } from "./budgets/scaling-app-daily.budget.js";
 import { ScalingExecutionBudget } from "./budgets/scaling-execution.budget.js";
 import { ScalingTenantDailyBudget } from "./budgets/scaling-tenant-daily.budget.js";
@@ -19,6 +19,9 @@ import { JobWorkflow } from "./workflows/job/job.workflow.js";
   name: "kubernetes-scaling-application",
   version: "1.0.0",
   storage: KubernetesDatabaseStorage, // every store, the PII key and the idempotency key: one storage
+  defaults: {
+    actions: { timeout: minutes(5) },
+  },
   workflows: [BatchWorkflow, JobWorkflow],
   budgets: [ScalingAppDailyBudget, ScalingTenantDailyBudget, ScalingExecutionBudget],
   executionLimits: { maxConcurrentSteps: 4, shutdownTimeout: seconds(30) },

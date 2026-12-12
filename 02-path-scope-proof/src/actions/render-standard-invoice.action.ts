@@ -1,10 +1,13 @@
 import { Action, type ActionHandler, type InputOf, type OutputOf } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { CheckoutRequestDto } from "../dto/checkout-request.dto.js";
 import { InvoiceSummaryDto } from "../dto/invoice-summary.dto.js";
 
 @Action({
   name: "render-standard-invoice-action",
   description: "Renders standard invoice requiring only CheckoutRequestDto",
+  effect: "read-only",
+  timeout: seconds(5),
   input: {
     request: CheckoutRequestDto,
   },

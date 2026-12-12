@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { SuiteAppBudget } from "./budgets/suite-app.budget.js";
 import { SuiteExecBudget } from "./budgets/suite-exec.budget.js";
 import { SuiteTenantBudget } from "./budgets/suite-tenant.budget.js";
@@ -20,5 +21,6 @@ import { UncompensatedFixedWorkflow } from "./workflows/uncompensated-fixed/unco
   ],
   storage: PathScopeProofDatabaseStorage,
   budgets: [SuiteAppBudget, SuiteTenantBudget, SuiteExecBudget],
+  defaults: { actions: { timeout: seconds(5) } },
 })
 export class PathScopeProofApplication {}

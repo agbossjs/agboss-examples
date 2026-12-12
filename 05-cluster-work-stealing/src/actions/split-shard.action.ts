@@ -4,6 +4,7 @@ import { DecomposeNodeDto } from "../dto/decompose-node.dto.js";
 @Action({
   name: "split-shard-action",
   description: "Splits a broad shard into left and right child shards",
+  effect: "read-only",
   input: { node: DecomposeNodeDto },
   output: listOf(DecomposeNodeDto),
 })

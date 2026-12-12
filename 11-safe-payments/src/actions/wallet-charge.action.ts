@@ -8,6 +8,8 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Action({
   name: "wallet-charge-action",
   description: "Draws one part of a split order on the customer's wallet and charges it",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: { draw: WalletDrawDto },
   output: PaymentDto,
   deps: [PaymentOperations, OrderBookService],

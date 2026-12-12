@@ -47,6 +47,7 @@ interface GenerateEvalCaseCliResult {
 async function runAgbossCli<T>(
   args: readonly string[],
   envOverrides: Readonly<Record<string, string>> = {},
+  allowErrorCodes: readonly string[] = [],
 ): Promise<CliJsonEnvelope<T>> {
   let stdout = "";
   try {
@@ -73,7 +74,7 @@ async function runAgbossCli<T>(
   const parsed = JSON.parse(jsonText) as CliJsonEnvelope<T> & {
     readonly error?: { readonly code: string; readonly message: string };
   };
-  if (!parsed.ok && parsed.error !== undefined) {
+  if (!parsed.ok && parsed.error !== undefined && !allowErrorCodes.includes(parsed.error.code)) {
     throw new Error(`agboss CLI error (${parsed.error.code}): ${parsed.error.message}`);
   }
   return parsed;
@@ -131,11 +132,19 @@ export async function runEvalScenario(): Promise<EvalScenarioResult> {
       "refund-desk-eval-suite",
       "--runs",
       "2",
+      "--mode",
+      "stability",
+      "--no-metamorphic",
       "--baseline",
       "eval/baseline/main-baseline.json",
       "--json",
     ],
-    { AGBOSS_SIMULATE_FLAKY_EVAL: "1" },
+    {
+      AGBOSS_SIMULATE_FLAKY_EVAL: "1",
+      PII_PSEUDONYM_KEY: "agboss-test-pseudonym-key",
+      OPENROUTER_API_KEY: "offline-test-openrouter-api-key",
+    },
+    ["eval.regressed"],
   );
   const runReport = baselineEnvelope.result;
   const comparison = runReport.baseline;
@@ -175,29 +184,44 @@ export async function runEvalScenario(): Promise<EvalScenarioResult> {
   );
 
   // 3. Deterministic Chaos (`--chaos 0.4 --chaos-seed 7`) & Metamorphic (`--metamorphic`)
-  const chaosEnvelope = await runAgbossCli<EvalRunReport>([
-    "eval",
-    "run",
-    "--suite",
-    "refund-desk-eval-suite",
-    "--runs",
-    "1",
-    "--chaos",
-    "0.4",
-    "--chaos-seed",
-    "7",
-    "--json",
-  ]);
-  const metamorphicEnvelope = await runAgbossCli<EvalRunReport>([
-    "eval",
-    "run",
-    "--suite",
-    "refund-desk-eval-suite",
-    "--runs",
-    "1",
-    "--metamorphic",
-    "--json",
-  ]);
+  const chaosEnvelope = await runAgbossCli<EvalRunReport>(
+    [
+      "eval",
+      "run",
+      "--suite",
+      "refund-desk-eval-suite",
+      "--runs",
+      "1",
+      "--no-baseline",
+      "--skip-judge-gate",
+      "--chaos",
+      "0.4",
+      "--chaos-seed",
+      "7",
+      "--json",
+    ],
+    {
+      PII_PSEUDONYM_KEY: "agboss-test-pseudonym-key",
+      OPENROUTER_API_KEY: "offline-test-openrouter-api-key",
+    },
+  );
+  const metamorphicEnvelope = await runAgbossCli<EvalRunReport>(
+    [
+      "eval",
+      "run",
+      "--suite",
+      "refund-desk-eval-suite",
+      "--runs",
+      "1",
+      "--no-baseline",
+      "--metamorphic",
+      "--json",
+    ],
+    {
+      PII_PSEUDONYM_KEY: "agboss-test-pseudonym-key",
+      OPENROUTER_API_KEY: "offline-test-openrouter-api-key",
+    },
+  );
 
   // 4. Incident-to-regression loop (`agboss generate eval-case --from-execution`)
   const tempDir = await mkdtemp(join(tmpdir(), "agboss-refund-eval-"));
@@ -305,8 +329,8 @@ export async function runEvalScenario(): Promise<EvalScenarioResult> {
         unchangedCase: unchangedEntry?.name ?? "",
         flakyOnBaselineCase: flakyEntry?.name ?? "",
         regressedCase: regressedEntry?.name ?? "",
-        regressedCasePassAtK: regressedCaseReport?.passAtK ?? false,
-        regressedCasePassHatK: regressedCaseReport?.passHatK ?? true,
+        regressedCasePassAtK: regressedCaseReport?.passAtK === true,
+        regressedCasePassHatK: regressedCaseReport?.passHatK === true,
         regressedCaseIsUnstable: regressedCaseReport?.isUnstable ?? false,
         regressedList: comparison.regressed,
       },

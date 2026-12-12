@@ -5,6 +5,7 @@ import { ChunkTaskDto } from "../dto/chunk-task.dto.js";
 @Action({
   name: "mark-chunk-failed-action",
   description: "Produces a soft failure record for a failed chunk",
+  effect: "read-only",
   input: { task: ChunkTaskDto },
   output: ChunkFailedDto,
 })

@@ -9,6 +9,8 @@ import { RefundOrderAction } from "./refund-order.action.js";
 @Action({
   name: "charge-order-action",
   description: "Charges the order once, whoever asks and whatever fails",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside GatewayPayments.sendOnce and PaymentBooksService.runOnce",
   input: { order: CheckoutRequestDto },
   output: PaymentDto,
   compensateWith: RefundOrderAction,

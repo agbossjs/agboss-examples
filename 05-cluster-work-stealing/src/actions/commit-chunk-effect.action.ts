@@ -18,6 +18,7 @@ import { ChunkLedgerRepository } from "../repositories/chunk-ledger.repository.j
 @Action({
   name: "commit-chunk-effect-action",
   description: "Commits the chunk to the cluster's ledger, once per chunk",
+  effect: "idempotent",
   input: { draft: ChunkDraftDto },
   output: ChunkResultDto,
   deps: [ExecutionContext, Idempotency, ChunkLedgerRepository],

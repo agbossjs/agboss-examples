@@ -5,6 +5,7 @@ import { RefundApproverExternalTask } from "../../channels/refund-approver.exter
 import { SeniorRefundApproverExternalTask } from "../../channels/senior-refund-approver.external-task.js";
 import { SupportTicketIdPiiPolicy } from "../../pii-policies/support-ticket-id.pii-policy.js";
 import { OrderBookService } from "../../services/order-book.service.js";
+import { RefundLedgerService } from "../../services/refund-ledger.service.js";
 import { RefundApprovalWorkflowFinish } from "./refund-approval.workflow-finish.js";
 import { RefundApprovalWorkflowStart } from "./refund-approval.workflow-start.js";
 
@@ -32,6 +33,6 @@ import { RefundApprovalWorkflowStart } from "./refund-approval.workflow-start.js
   // every workflow of this application declares the ticket-id policy: the run's span input is masked
   // by the policies the workflows share, so one without it would leave `TCK-…` raw in the others' traces
   piiPolicies: [SupportTicketIdPiiPolicy],
-  providers: [OrderBookService],
+  providers: [OrderBookService, RefundLedgerService],
 })
 export class RefundApprovalWorkflow {}

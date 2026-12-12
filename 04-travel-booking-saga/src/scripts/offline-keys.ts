@@ -4,3 +4,4 @@
  * outside `scripts/`.
  */
 process.env.PII_PSEUDONYM_KEY ??= "travel-booking-saga-offline-pseudonym-key";
+process.env.IDEMPOTENCY_SECRET ??= "travel-booking-saga-offline-idempotency-secret";

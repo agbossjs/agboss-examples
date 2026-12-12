@@ -6,6 +6,7 @@ import { PricingCatalogService } from "../services/pricing-catalog.service.js";
 @Tool({
   name: "calculate-quote-tool",
   description: "Calculates a deterministic monthly subscription quote for a plan tier and seat count",
+  effect: "read-only",
   input: QuoteCalculationInputDto,
   output: QuoteCalculationOutputDto,
   deps: [PricingCatalogService, ExecutionContext],

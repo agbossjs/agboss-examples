@@ -1,7 +1,7 @@
 // `npm run demo` — offline, no model, no server: two instances of the recount on one SQLite file
 // (LocalMongoRedisApplication). `npm run demo:live` — the same on MongoDB + Redis
 // (MongoRedisApplication; MONGODB_URL and REDIS_URL set, the schema migrated first).
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp, type App } from "@agboss/core";
@@ -18,7 +18,14 @@ const isLive = process.argv.includes("--live");
 
 async function instances(): Promise<readonly [App, App]> {
   if (!isLive) {
-    process.env.SQLITE_PATH ??= join(mkdtempSync(join(tmpdir(), "agboss-recount-")), "demo.sqlite");
+    if (process.env.SQLITE_PATH === undefined) {
+      const folder = mkdtempSync(join(tmpdir(), "agboss-recount-"));
+      process.env.SQLITE_PATH = join(folder, "demo.sqlite");
+      // the demo's own folder goes with it, whatever ends the run
+      process.once("exit", () => {
+        rmSync(folder, { recursive: true, force: true });
+      });
+    }
     return [await createApp(LocalMongoRedisApplication), await createApp(LocalMongoRedisApplication)];
   }
   const url = process.env.MONGODB_URL;

@@ -1,0 +1,12 @@
+# Policy of 16-browser-playwright. Checked on every PR and before publish (agboss gate check).
+language:
+  warnings: error
+
+tests:
+  required: true
+  command: "npm test"
+
+cassettes: {}
+
+signing:
+  mode: hardware

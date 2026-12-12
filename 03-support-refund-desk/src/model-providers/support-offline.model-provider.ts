@@ -14,6 +14,7 @@ export {
   description:
     "Deterministic offline model provider for support-refund-desk scenarios and eval suites.",
   timeout: seconds(30),
+  maxStreamDuration: minutes(2),
   cost: ModelCost.fromResponse(),
   circuitBreakerPolicy: CircuitBreakerPolicy.fixed({
     failureThreshold: 10,

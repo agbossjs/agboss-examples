@@ -8,8 +8,9 @@ import { TriageOfflineModelProvider } from "./model-providers/triage-offline.mod
 import { TriageDatabaseStorage } from "./storages/triage.database-storage.js";
 import { TriageWorkflow } from "./workflows/triage/triage.workflow.js";
 
-export {
+import {
   BillingA2AAgent,
+  BillingTargetConfigService,
   configureTriageMeshTarget,
 } from "./a2a/billing.a2a-agent.js";
 export { TriageAgent } from "./agents/triage/triage.agent.js";
@@ -41,8 +42,14 @@ export { TriageWorkflow } from "./workflows/triage/triage.workflow.js";
   workflows: [TriageWorkflow],
   budgets: [TriageAppDailyBudget, TriageTenantDailyBudget, TriageExecutionBudget],
   mesh: TriageMesh,
-  providers: [TriageOfflineModelProvider],
+  providers: [TriageOfflineModelProvider, BillingTargetConfigService],
   retention: { executionRecords: hours(24 * 30), pauseRecords: hours(24) },
   executionLimits: { shutdownTimeout: seconds(15) },
+  defaults: {
+    actions: { timeout: seconds(15) },
+    models: { maxTokens: 1024 },
+  },
 })
 export class TriageGatewayApplication {}
+
+export { BillingA2AAgent, BillingTargetConfigService, configureTriageMeshTarget };

@@ -8,6 +8,8 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Action({
   name: "settle-authorization-action",
   description: "Captures the whole authorization of a shipped order",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside RightPaymentOperations and OrderBookService",
   input: { disposition: DispositionRequestDto },
   output: MovementDto,
   deps: [PaymentOperations, OrderBookService],

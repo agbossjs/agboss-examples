@@ -20,7 +20,8 @@ import { SupportWorkflow } from "./workflows/support/support.workflow.js";
   channels: [SupervisorQueueRefundSignOffChannel],
   retention: { executionRecords: hours(24 * 30), pauseRecords: hours(24) },
   defaults: {
-    models: { temperature: 0 },
+    models: { temperature: 0, maxTokens: 1024 },
+    actions: { timeout: seconds(15) },
   },
   executionLimits: { shutdownTimeout: seconds(15) },
 })

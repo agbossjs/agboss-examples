@@ -1,0 +1,12 @@
+# Policy of 17-browser-bot-bypass. Checked on every PR and before publish (agboss gate check).
+language:
+  warnings: error
+
+tests:
+  required: true
+  command: "npm test"
+
+cassettes: {}
+
+signing:
+  mode: hardware

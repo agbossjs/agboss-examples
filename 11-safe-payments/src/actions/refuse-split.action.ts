@@ -6,6 +6,7 @@ import { WalletDrawDto } from "../dto/wallet-draw.dto.js";
 @Action({
   name: "refuse-split-action",
   description: "Answers a split order that was refused: its parts asked, nothing charged",
+  effect: "read-only",
   input: { draws: listOf(WalletDrawDto) },
   output: SplitSummaryDto,
 })

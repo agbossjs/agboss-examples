@@ -1,6 +1,6 @@
-import { Action, type ActionHandler, Application, Budget, BudgetPeriod, BudgetScope, type BudgetHandler, type InputOf, type OutputOf, Workflow, WorkflowFinish, WorkflowStart, toAction, onStart, Ttl } from "@agboss/core";
+import { Action, type ActionHandler, Application, Budget, BudgetPeriod, BudgetScope, type BudgetHandler, DatabaseStorage, Idempotency, type InputOf, type OutputOf, secret, SqliteDriver, Workflow, WorkflowFinish, WorkflowStart, toAction, onStart, Ttl } from "@agboss/core";
 import { Integer, Text } from "@agboss/core/dto";
-import { usd, type Usd } from "@agboss/core/units";
+import { hours, seconds, usd, type Usd } from "@agboss/core/units";
 
 export class PaymentCaptureError extends Error {
   constructor(message: string) {
@@ -33,19 +33,33 @@ export class PaymentReceiptDto {
 @Action({
   name: "release-seat-compensation-broken-action",
   description: "Releases the reserved airline seat during saga rollback",
+  effect: "idempotent",
+  timeout: seconds(10),
   input: { reservation: SeatReservationDto },
+  deps: [Idempotency],
 })
 export class ReleaseSeatCompensationAction
   implements ActionHandler<ReleaseSeatCompensationAction>
 {
+  constructor(private readonly idempotency: Idempotency) {}
+
   async execute(input: InputOf<ReleaseSeatCompensationAction>): Promise<void> {
-    void input.reservation.reservationCode;
+    await this.idempotency.runOnce({
+      name: "release-seat",
+      ttl: hours(24),
+      key: input.reservation.reservationCode,
+      withoutFingerprint: true,
+      execute: () => ({ released: input.reservation.reservationCode }),
+    });
   }
 }
 
 @Action({
   name: "reserve-seat-broken-action",
   description: "Reserves an airline seat (external side effect requiring compensation on rollback)",
+  effect: "at-least-once",
+  reason: "airline seat hold is deduplicated by bookingId on the carrier side",
+  timeout: seconds(10),
   input: { booking: BookingRequestDto },
   output: SeatReservationDto,
   compensateWith: ReleaseSeatCompensationAction,
@@ -61,6 +75,9 @@ export class ReserveSeatAction implements ActionHandler<ReserveSeatAction> {
 @Action({
   name: "capture-payment-broken-action",
   description: "Captures payment, throwing PaymentCaptureError when declined",
+  effect: "at-least-once",
+  reason: "payment capture is keyed by reservationCode",
+  timeout: seconds(10),
   input: {
     booking: BookingRequestDto,
     reservation: SeatReservationDto,
@@ -82,6 +99,8 @@ export class CapturePaymentAction implements ActionHandler<CapturePaymentAction>
 @Action({
   name: "format-declined-receipt-broken-action",
   description: "Formats declined receipt on the error side-path without running compensation",
+  effect: "read-only",
+  timeout: seconds(5),
   input: { reservation: SeatReservationDto },
   output: PaymentReceiptDto,
 })
@@ -160,10 +179,21 @@ export class Case04BrokenExecBudget implements BudgetHandler {
   }
 }
 
+@DatabaseStorage({
+  name: "case04-broken-database-storage",
+  driver: SqliteDriver({ path: ":memory:" }),
+  auditLogTtl: hours(24),
+  ledgerEntriesTtl: hours(24),
+  idempotencySecret: secret("AGBOSS_IDEMPOTENCY_SECRET"),
+})
+export class Case04BrokenDatabaseStorage {}
+
 @Application({
   name: "case-04-uncompensated-action-broken-application",
   version: "0.1.0",
   workflows: [UncompensatedBrokenWorkflow],
+  storage: Case04BrokenDatabaseStorage,
   budgets: [Case04BrokenAppBudget, Case04BrokenTenantBudget, Case04BrokenExecBudget],
+  defaults: { actions: { timeout: seconds(5) } },
 })
 export class UncompensatedBrokenApplication {}

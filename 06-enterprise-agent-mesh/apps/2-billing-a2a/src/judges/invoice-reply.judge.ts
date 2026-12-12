@@ -1,4 +1,10 @@
-import { Judge, JudgeModel, JudgeVerdict, type JudgeHandler, type JudgeInput } from "@agboss/core";
+import {
+  Judge,
+  JudgeChatModel,
+  JudgeVerdict,
+  type JudgeHandler,
+  type JudgeInput,
+} from "@agboss/core";
 import { PlainTextDto } from "@agboss/core/dto";
 
 /**
@@ -9,11 +15,12 @@ import { PlainTextDto } from "@agboss/core/dto";
   name: "invoice-reply-judge",
   // another vendor than the reviewer: a judge grades its own family's answers too kindly (judge.same-model-family)
   model: "google/gemini-2.5-flash-lite",
+  maxModelCalls: 1,
   output: PlainTextDto,
-  deps: [JudgeModel],
+  deps: [JudgeChatModel],
 })
 export class InvoiceReplyJudge implements JudgeHandler<PlainTextDto> {
-  constructor(private readonly judgeModel: JudgeModel) {}
+  constructor(private readonly judgeModel: JudgeChatModel) {}
 
   async judge({ output }: JudgeInput<PlainTextDto>): Promise<JudgeVerdict> {
     const verdict = await this.judgeModel.invoke(

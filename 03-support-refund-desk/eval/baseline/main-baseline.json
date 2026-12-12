@@ -1,84 +1,608 @@
 {
   "kind": "agboss.eval-baseline",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "suite": "refund-desk-eval-suite",
-  "application": {
-    "name": "support-refund-desk-application",
-    "version": "1.0.0"
-  },
-  "workflow": {
-    "name": "support-refund-workflow",
-    "version": "1.0.0"
-  },
-  "configHash": "13ded2021243468f174e28483e3d3ba806fc50a676a4cf96d52cb76e8c06dca7",
-  "start": "support-refund-workflow-start",
-  "environment": "dev",
-  "runs": 2,
-  "cascade": "stop-at-first-failure",
-  "startedAt": "2026-11-25T09:51:53.078Z",
-  "endedAt": "2026-11-25T09:51:53.261Z",
-  "summary": {
-    "cases": 3,
-    "passAtK": 3,
-    "passHatK": 2,
-    "unstable": 1,
-    "judgeCalls": 11,
-    "skippedByCascade": 1
-  },
-  "spend": {
-    "executionUsd": 0.002,
-    "judgeUsd": 0.0006000000000000001,
-    "totalUsd": 0.0026000000000000003
-  },
-  "models": [
-    {
-      "component": "refund-support-agent",
-      "kind": "agent",
-      "model": "offline/support-chat",
-      "provider": "support-offline-model-provider"
-    }
-  ],
-  "judges": [
-    {
-      "component": "grounded-answer-judge",
-      "kind": "judge",
-      "model": "delegate/judge-chat",
-      "provider": "support-offline-model-provider"
-    }
-  ],
-  "cases": [
-    {
-      "caseId": "eligible-refund-within-policy",
-      "caseHash": "9642c31fa27d684c",
+  "application": "support-refund-desk-application",
+  "sections": {
+    "core": {
+      "surfaces": {
+        "case:refund-desk-eval-suite/eligible-refund-within-policy": "0c9bfef35c3ee193ab44c536a5dc07785897463ee7f95869fa0b1de165c76e45",
+        "case:refund-desk-eval-suite/over-cap-refund-escalated": "e8ced12e142c0ec92bff8c97bb5e1de3b8a90638d915d84ff0b5c095e3b38f9e",
+        "case:refund-desk-eval-suite/policy-drift-past-30-days-denied": "f2f3e379a5d97bfc970b77c202bba34f4826417bb8925ef6706a2e13ead40051",
+        "judge:citation-code-judge": "20afe1d9e4d092d25572f4f47a2438144f3c34515cca5f62e3f9497c58acd00d",
+        "judge:grounded-answer-judge": "e4a7f5dd8481c87e655ceb348b4efee4f80603d2c74f72ec3b8f8c31da804353",
+        "suite-policy:refund-desk-eval-suite": "3391c832dfe8c74027f3a81e89da2c6eebaef2f33b3f4f2512cf6dc4e0bd478a"
+      },
+      "runtime": {
+        "coreVersion": "0.1.1",
+        "lockfileDigest": "00eb45bc04defaed7bec375f11ceddb6148a600f690e05bfb256925254567761",
+        "projectPolicy": "11f2b673854628a2c1c9e7ffe57847899cfaab56e6b5b2413b30a7f66fcafecb",
+        "applicationDigest": "cd436ca68a030edf26b64a42aa439b9791cebbe7a6bb67a01d4a0e4602d24702"
+      },
+      "workflow": {
+        "name": "support-refund-workflow",
+        "version": "1.0.0"
+      },
+      "start": "support-refund-workflow-start",
+      "configHash": "34058a250fd275ddc96a3bc8169030c1266a6f2051e608184901f980e48f9e97",
       "runs": 2,
-      "passed": 2,
-      "passAtK": true,
-      "passHatK": true,
-      "flaky": false,
-      "avgSpendUsd": 0.0004,
-      "verdictSummary": "2/2 passed (trajectory: 2/2 passed, citation-code-judge: 2/2 passed, grounded-answer-judge: 2/2 passed)"
+      "mode": "stability",
+      "cascade": "stop-at-first-failure",
+      "summary": {
+        "cases": 3,
+        "passAtK": 3,
+        "passAtKUnknown": 0,
+        "plannedRuns": 6,
+        "executedRuns": 6,
+        "skippedRuns": 0,
+        "passHatK": 2,
+        "passHatKUnknown": 0,
+        "unstable": 1,
+        "judgeCalls": 11,
+        "skippedByCascade": 1
+      },
+      "spend": {
+        "executionUsd": 0.002,
+        "judgeUsd": 0.0006000000000000001,
+        "totalUsd": 0.0026000000000000003
+      },
+      "models": [
+        {
+          "component": "refund-support-agent",
+          "kind": "agent",
+          "model": "offline/support-chat",
+          "provider": "support-offline-model-provider"
+        }
+      ],
+      "judges": [
+        {
+          "component": "grounded-answer-judge",
+          "kind": "judge",
+          "model": "delegate/judge-chat",
+          "provider": "support-offline-model-provider"
+        }
+      ],
+      "anchor": {
+        "eligible-refund-within-policy": {
+          "usd": 0.0004,
+          "tokens": 230,
+          "latencyMs": 30,
+          "retryRate": 0
+        },
+        "over-cap-refund-escalated": {
+          "usd": 0.0003,
+          "tokens": 150,
+          "latencyMs": 12,
+          "retryRate": 0
+        },
+        "policy-drift-past-30-days-denied": {
+          "usd": 0.0003,
+          "tokens": 150,
+          "latencyMs": 11,
+          "retryRate": 0
+        }
+      },
+      "cases": [
+        {
+          "caseId": "eligible-refund-within-policy",
+          "caseHash": "9642c31fa27d684c",
+          "tier": "core",
+          "cohorts": [
+            "*"
+          ],
+          "planned": 2,
+          "executed": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "passAtK": true,
+          "passHatK": true,
+          "flaky": false,
+          "avgSpendUsd": 0.0004,
+          "metrics": {
+            "usd": 0.0004,
+            "tokens": 230,
+            "latencyMs": 30,
+            "retryRate": 0
+          },
+          "verdictSummary": "2/2 passed (trajectory: 2/2 passed, citation-code-judge: 2/2 passed, grounded-answer-judge: 2/2 passed)",
+          "nodes": {
+            "refund-support-agent": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0.0008,
+              "tokens": 460,
+              "inputTokens": 330,
+              "outputTokens": 130,
+              "latencyMs": 30,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4,
+                "trajectory": 2
+              }
+            },
+            "support-refund-workflow-finish": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            },
+            "support-refund-workflow-start": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 1,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            }
+          },
+          "branches": [
+            "refund-support-agent>support-refund-workflow-finish",
+            "support-refund-workflow-start>refund-support-agent"
+          ]
+        },
+        {
+          "caseId": "over-cap-refund-escalated",
+          "caseHash": "60999ec3c7e19b13",
+          "tier": "core",
+          "cohorts": [
+            "*"
+          ],
+          "planned": 2,
+          "executed": 2,
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "passAtK": true,
+          "passHatK": false,
+          "flaky": true,
+          "avgSpendUsd": 0.0003,
+          "metrics": {
+            "usd": 0.0003,
+            "tokens": 150,
+            "latencyMs": 12,
+            "retryRate": 0
+          },
+          "verdictSummary": "1/2 passed (trajectory: 2/2 passed, citation-code-judge: 1/2 passed, grounded-answer-judge: 1/1 passed)",
+          "nodes": {
+            "refund-support-agent": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0.0006,
+              "tokens": 300,
+              "inputTokens": 210,
+              "outputTokens": 90,
+              "latencyMs": 12,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4,
+                "trajectory": 2
+              }
+            },
+            "support-refund-workflow-finish": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            },
+            "support-refund-workflow-start": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            }
+          },
+          "branches": [
+            "refund-support-agent>support-refund-workflow-finish",
+            "support-refund-workflow-start>refund-support-agent"
+          ]
+        },
+        {
+          "caseId": "policy-drift-past-30-days-denied",
+          "caseHash": "52724a028284c661",
+          "tier": "core",
+          "cohorts": [
+            "*"
+          ],
+          "planned": 2,
+          "executed": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "passAtK": true,
+          "passHatK": true,
+          "flaky": false,
+          "avgSpendUsd": 0.0003,
+          "metrics": {
+            "usd": 0.0003,
+            "tokens": 150,
+            "latencyMs": 11,
+            "retryRate": 0
+          },
+          "verdictSummary": "2/2 passed (trajectory: 2/2 passed, citation-code-judge: 2/2 passed, grounded-answer-judge: 2/2 passed)",
+          "nodes": {
+            "refund-support-agent": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0.0006,
+              "tokens": 300,
+              "inputTokens": 210,
+              "outputTokens": 90,
+              "latencyMs": 11,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4,
+                "trajectory": 2
+              }
+            },
+            "support-refund-workflow-finish": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            },
+            "support-refund-workflow-start": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            }
+          },
+          "branches": [
+            "refund-support-agent>support-refund-workflow-finish",
+            "support-refund-workflow-start>refund-support-agent"
+          ]
+        }
+      ]
     },
-    {
-      "caseId": "over-cap-refund-escalated",
-      "caseHash": "60999ec3c7e19b13",
+    "full": {
+      "surfaces": {
+        "case:refund-desk-eval-suite/eligible-refund-within-policy": "0c9bfef35c3ee193ab44c536a5dc07785897463ee7f95869fa0b1de165c76e45",
+        "case:refund-desk-eval-suite/over-cap-refund-escalated": "e8ced12e142c0ec92bff8c97bb5e1de3b8a90638d915d84ff0b5c095e3b38f9e",
+        "case:refund-desk-eval-suite/policy-drift-past-30-days-denied": "f2f3e379a5d97bfc970b77c202bba34f4826417bb8925ef6706a2e13ead40051",
+        "judge:citation-code-judge": "20afe1d9e4d092d25572f4f47a2438144f3c34515cca5f62e3f9497c58acd00d",
+        "judge:grounded-answer-judge": "e4a7f5dd8481c87e655ceb348b4efee4f80603d2c74f72ec3b8f8c31da804353",
+        "suite-policy:refund-desk-eval-suite": "3391c832dfe8c74027f3a81e89da2c6eebaef2f33b3f4f2512cf6dc4e0bd478a"
+      },
+      "runtime": {
+        "coreVersion": "0.1.1",
+        "lockfileDigest": "00eb45bc04defaed7bec375f11ceddb6148a600f690e05bfb256925254567761",
+        "projectPolicy": "11f2b673854628a2c1c9e7ffe57847899cfaab56e6b5b2413b30a7f66fcafecb",
+        "applicationDigest": "cd436ca68a030edf26b64a42aa439b9791cebbe7a6bb67a01d4a0e4602d24702"
+      },
+      "workflow": {
+        "name": "support-refund-workflow",
+        "version": "1.0.0"
+      },
+      "start": "support-refund-workflow-start",
+      "configHash": "34058a250fd275ddc96a3bc8169030c1266a6f2051e608184901f980e48f9e97",
       "runs": 2,
-      "passed": 1,
-      "passAtK": true,
-      "passHatK": false,
-      "flaky": true,
-      "avgSpendUsd": 0.0004,
-      "verdictSummary": "1/2 passed (trajectory: 2/2 passed, citation-code-judge: 1/2 passed, grounded-answer-judge: 1/1 passed)"
-    },
-    {
-      "caseId": "policy-drift-past-30-days-denied",
-      "caseHash": "52724a028284c661",
-      "runs": 2,
-      "passed": 2,
-      "passAtK": true,
-      "passHatK": true,
-      "flaky": false,
-      "avgSpendUsd": 0.0003,
-      "verdictSummary": "2/2 passed (trajectory: 2/2 passed, citation-code-judge: 2/2 passed, grounded-answer-judge: 2/2 passed)"
+      "mode": "stability",
+      "cascade": "stop-at-first-failure",
+      "summary": {
+        "cases": 3,
+        "passAtK": 3,
+        "passAtKUnknown": 0,
+        "plannedRuns": 6,
+        "executedRuns": 6,
+        "skippedRuns": 0,
+        "passHatK": 2,
+        "passHatKUnknown": 0,
+        "unstable": 1,
+        "judgeCalls": 11,
+        "skippedByCascade": 1
+      },
+      "spend": {
+        "executionUsd": 0.002,
+        "judgeUsd": 0.0006000000000000001,
+        "totalUsd": 0.0026000000000000003
+      },
+      "models": [
+        {
+          "component": "refund-support-agent",
+          "kind": "agent",
+          "model": "offline/support-chat",
+          "provider": "support-offline-model-provider"
+        }
+      ],
+      "judges": [
+        {
+          "component": "grounded-answer-judge",
+          "kind": "judge",
+          "model": "delegate/judge-chat",
+          "provider": "support-offline-model-provider"
+        }
+      ],
+      "anchor": {
+        "eligible-refund-within-policy": {
+          "usd": 0.0004,
+          "tokens": 230,
+          "latencyMs": 30,
+          "retryRate": 0
+        },
+        "over-cap-refund-escalated": {
+          "usd": 0.0003,
+          "tokens": 150,
+          "latencyMs": 12,
+          "retryRate": 0
+        },
+        "policy-drift-past-30-days-denied": {
+          "usd": 0.0003,
+          "tokens": 150,
+          "latencyMs": 11,
+          "retryRate": 0
+        }
+      },
+      "cases": [
+        {
+          "caseId": "eligible-refund-within-policy",
+          "caseHash": "9642c31fa27d684c",
+          "tier": "core",
+          "cohorts": [
+            "*"
+          ],
+          "planned": 2,
+          "executed": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "passAtK": true,
+          "passHatK": true,
+          "flaky": false,
+          "avgSpendUsd": 0.0004,
+          "metrics": {
+            "usd": 0.0004,
+            "tokens": 230,
+            "latencyMs": 30,
+            "retryRate": 0
+          },
+          "verdictSummary": "2/2 passed (trajectory: 2/2 passed, citation-code-judge: 2/2 passed, grounded-answer-judge: 2/2 passed)",
+          "nodes": {
+            "refund-support-agent": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0.0008,
+              "tokens": 460,
+              "inputTokens": 330,
+              "outputTokens": 130,
+              "latencyMs": 30,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4,
+                "trajectory": 2
+              }
+            },
+            "support-refund-workflow-finish": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            },
+            "support-refund-workflow-start": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 1,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            }
+          },
+          "branches": [
+            "refund-support-agent>support-refund-workflow-finish",
+            "support-refund-workflow-start>refund-support-agent"
+          ]
+        },
+        {
+          "caseId": "over-cap-refund-escalated",
+          "caseHash": "60999ec3c7e19b13",
+          "tier": "core",
+          "cohorts": [
+            "*"
+          ],
+          "planned": 2,
+          "executed": 2,
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "passAtK": true,
+          "passHatK": false,
+          "flaky": true,
+          "avgSpendUsd": 0.0003,
+          "metrics": {
+            "usd": 0.0003,
+            "tokens": 150,
+            "latencyMs": 12,
+            "retryRate": 0
+          },
+          "verdictSummary": "1/2 passed (trajectory: 2/2 passed, citation-code-judge: 1/2 passed, grounded-answer-judge: 1/1 passed)",
+          "nodes": {
+            "refund-support-agent": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0.0006,
+              "tokens": 300,
+              "inputTokens": 210,
+              "outputTokens": 90,
+              "latencyMs": 12,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4,
+                "trajectory": 2
+              }
+            },
+            "support-refund-workflow-finish": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            },
+            "support-refund-workflow-start": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            }
+          },
+          "branches": [
+            "refund-support-agent>support-refund-workflow-finish",
+            "support-refund-workflow-start>refund-support-agent"
+          ]
+        },
+        {
+          "caseId": "policy-drift-past-30-days-denied",
+          "caseHash": "52724a028284c661",
+          "tier": "core",
+          "cohorts": [
+            "*"
+          ],
+          "planned": 2,
+          "executed": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "passAtK": true,
+          "passHatK": true,
+          "flaky": false,
+          "avgSpendUsd": 0.0003,
+          "metrics": {
+            "usd": 0.0003,
+            "tokens": 150,
+            "latencyMs": 11,
+            "retryRate": 0
+          },
+          "verdictSummary": "2/2 passed (trajectory: 2/2 passed, citation-code-judge: 2/2 passed, grounded-answer-judge: 2/2 passed)",
+          "nodes": {
+            "refund-support-agent": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0.0006,
+              "tokens": 300,
+              "inputTokens": 210,
+              "outputTokens": 90,
+              "latencyMs": 11,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4,
+                "trajectory": 2
+              }
+            },
+            "support-refund-workflow-finish": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            },
+            "support-refund-workflow-start": {
+              "visits": 2,
+              "replayed": 0,
+              "usd": 0,
+              "tokens": 0,
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "latencyMs": 0,
+              "retries": 0,
+              "judgeRetries": 0,
+              "assertions": {
+                "judge": 4
+              }
+            }
+          },
+          "branches": [
+            "refund-support-agent>support-refund-workflow-finish",
+            "support-refund-workflow-start>refund-support-agent"
+          ]
+        }
+      ]
     }
-  ]
+  }
 }

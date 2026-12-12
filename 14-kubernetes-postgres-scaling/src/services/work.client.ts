@@ -22,7 +22,7 @@ export class JobRejectedError extends Error {
  * lost meanwhile (a frozen pod, a partition) goes on to its write when the answer comes. That is
  * the zombie the fenced effect after it refuses (agbossjs/agboss#487, Wiki → Several-instances).
  */
-@Injectable({ deps: [scalingEnv] })
+@Injectable({ effect: "writes-external", deps: [scalingEnv] })
 export class WorkClient {
   constructor(private readonly settings: InferEnv<typeof scalingEnv>) {}
 

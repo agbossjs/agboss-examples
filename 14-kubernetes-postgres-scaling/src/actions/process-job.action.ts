@@ -14,6 +14,7 @@ import { hours, seconds } from "@agboss/core/units";
 import { JobDto } from "../dto/job.dto.js";
 import { JobReceiptDto } from "../dto/job-receipt.dto.js";
 import { scalingEnv } from "../scaling.env.js";
+import { LedgerLookupClient } from "../services/ledger-lookup.client.js";
 import { LedgerClient } from "../services/ledger.client.js";
 import { WorkClient } from "../services/work.client.js";
 
@@ -48,9 +49,19 @@ const BOUNDS = { timeout: seconds(20), ttl: hours(48) } as const;
 @Action({
   name: "process-job-action",
   description: "Works on one job, delivers it once and records it in the ledger once",
+  effect: "at-least-once",
+  reason: "remote work runs per attempt before runOnce fences delivery and sendOnce deduplicates the ledger call",
   input: { job: JobDto },
   output: JobReceiptDto,
-  deps: [ExecutionContext, ApplicationContext, scalingEnv, WorkClient, LedgerClient, Idempotency],
+  deps: [
+    ExecutionContext,
+    ApplicationContext,
+    scalingEnv,
+    WorkClient,
+    LedgerClient,
+    LedgerLookupClient,
+    Idempotency,
+  ],
 })
 export class ProcessJobAction implements ActionHandler<ProcessJobAction> {
   constructor(
@@ -59,6 +70,7 @@ export class ProcessJobAction implements ActionHandler<ProcessJobAction> {
     private readonly settings: InferEnv<typeof scalingEnv>,
     private readonly workClient: WorkClient,
     private readonly ledgerClient: LedgerClient,
+    private readonly ledgerLookupClient: LedgerLookupClient,
     private readonly idempotency: Idempotency,
   ) {}
 
@@ -93,7 +105,7 @@ export class ProcessJobAction implements ActionHandler<ProcessJobAction> {
         this.ledgerClient.record(call.request, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
       // the ledger's own entries, by job: a lookup that does not expire (#795)
       recovery: OutboundRecovery.permanentLookup(async (lookup) => {
-        const found = await this.ledgerClient.find(jobId, lookup.signal);
+        const found = await this.ledgerLookupClient.find(jobId, lookup.signal);
         return found === undefined ? Reconciliation.notExecuted() : Reconciliation.completed(found);
       }),
     });

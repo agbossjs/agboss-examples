@@ -11,6 +11,7 @@ import { BillingResolutionDto } from "../dto/billing-resolution.dto.js";
 @Action({
   name: "resolve-billing-inquiry-action",
   description: "Resolves an invoice inquiry for the authenticated tenant",
+  effect: "read-only",
   input: { inquiry: BillingInquiryDto },
   output: BillingResolutionDto,
   deps: [ExecutionContext],

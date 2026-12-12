@@ -1,6 +1,6 @@
 {
   "name": "enterprise-agent-mesh",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "AGBoss P1 proof: Multi-service A2A, MCP, Ed25519 mesh envelopes, loop detection, and federation blast-radius verification",
   "type": "module",
@@ -8,21 +8,22 @@
     "application": "apps/1-order-gateway/src/order-gateway.application.ts"
   },
   "scripts": {
+    "postinstall": "agboss check --sync-only",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/apps/1-order-gateway/src/order-gateway.application.js",
     "dev": "tsx watch apps/1-order-gateway/src/order-gateway.application.ts",
     "demo": "tsx apps/1-order-gateway/src/scripts/demo.ts",
     "demo:stream": "tsx apps/1-order-gateway/src/scripts/demo.stream.ts",
-    "check": "agboss check --application apps/2-billing-a2a/src/billing.application.ts --strict --cassettes && agboss check --application apps/3-catalog-mcp/src/catalog.application.ts --strict --cassettes && agboss check --strict --cassettes && tsc --noEmit && eslint .",
+    "check": "agboss check --application apps/2-billing-a2a/src/billing.application.ts && agboss gate check pull-request --cassettes --application apps/2-billing-a2a/src/billing.application.ts && agboss check --application apps/3-catalog-mcp/src/catalog.application.ts && agboss gate check pull-request --cassettes --application apps/3-catalog-mcp/src/catalog.application.ts && agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     "lint": "eslint .",
     "test": "vitest run"
   },
   "dependencies": {
-    "@agboss/core": "^0.1.1"
+    "@agboss/core": "^0.1.2"
   },
   "devDependencies": {
     "@a2a-js/sdk": "1.3.0",
-    "@agboss/cli": "^0.1.1",
+    "@agboss/cli": "^0.1.2",
     "@eslint/js": "^9.22.0",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@stylistic/eslint-plugin": "^4.2.0",

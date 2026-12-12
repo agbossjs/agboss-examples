@@ -46,4 +46,7 @@ order("start");
 if (mode === "slow") await sleep(400);
 order("end");
 const files = replay.split(",");
-process.stdout.write(readFileSync(files[Math.min(calls, files.length - 1)], "utf8"));
+const current = files[Math.min(calls, files.length - 1)];
+if (current && existsSync(`${current}.stderr`)) process.stderr.write(readFileSync(`${current}.stderr`, "utf8"));
+if (current && existsSync(current)) process.stdout.write(readFileSync(current, "utf8"));
+if (current && existsSync(`${current}.exit`)) process.exit(Number(readFileSync(`${current}.exit`, "utf8").trim()));

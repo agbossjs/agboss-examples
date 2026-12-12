@@ -7,6 +7,8 @@ import { CancelFlightCompensationAction } from "./cancel-flight-compensation.act
 @Action({
   name: "reserve-flight-action",
   description: "Reserves a seat with the external airline service",
+  effect: "at-least-once",
+  reason: "airline ledger deduplicates reservations by step.idempotencyKey",
   input: { request: TravelBookingRequestDto },
   output: FlightReservationDto,
   compensateWith: CancelFlightCompensationAction,

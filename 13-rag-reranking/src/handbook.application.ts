@@ -16,6 +16,9 @@ import { HandbookWorkflow } from "./workflows/handbook/handbook.workflow.js";
   version: "1.0.0",
   storage: HandbookDatabaseStorage,
   modelProvider: OpenRouterModelProvider,
+  defaults: {
+    models: { maxTokens: 2048 },
+  },
   // the storage's PII key: one token per value on every instance and in every process
   workflows: [HandbookWorkflow],
   providers: [OpenRouterModelProvider],

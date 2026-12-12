@@ -4,6 +4,7 @@ import {
   PiiKind,
   PiiPolicy,
 } from "@agboss/core";
+import { minutes } from "@agboss/core/units";
 import { SharedBrowser } from "./browser/shared-browser.service.js";
 import { BrowserApplicationDailyBudget } from "./budgets/application-daily.budget.js";
 import { BrowserExecutionBudget } from "./budgets/execution.budget.js";
@@ -40,6 +41,10 @@ export class CardPiiPolicy {}
   name: "browser-playwright-application",
   version: "1.0.0",
   modelProvider: OpenRouterModelProvider,
+  defaults: {
+    models: { maxTokens: 2048 },
+    actions: { timeout: minutes(5) },
+  },
   storage: BrowserPlaywrightDatabaseStorage, // every store on one SQLite file, with the PII key and the idempotency secret
   piiPolicies: [CardPiiPolicy],
   workflows: [WebWorkflow, McpWebWorkflow],

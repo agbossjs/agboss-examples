@@ -45,8 +45,8 @@ Every project in this repository answers six engineering questions with executab
 | [**`03-support-refund-desk`**](./03-support-refund-desk/) | **P0** | Deterministic / Offline (+ Eval Pipeline) | `@PiiPolicy` (`replaceWithToken`) trace/log scrubbing, `@ToolInterceptor` & `DecidedBy.Code` guardrails, `@Compaction` vs authoritative `@Rag` policy freshness, and 5-layer evaluation (`pass@k` vs `pass^k`, Cohen's $\kappa$) |
 | [**`04-travel-booking-saga`**](./04-travel-booking-saga/) | **P0** | Deterministic / Fault-Injection | LIFO saga compensation, `@Budget` cutoff, `app.cancel()`, worker crash recovery over SQLite WAL, external `idempotencyKey` boundary, `.joinQuorum()` arbitration, and HITL pause withdrawal |
 | [**`05-cluster-work-stealing`**](./05-cluster-work-stealing/) | **P1** | Deterministic Multi-Instance / Fault-Injection | `ChildPlacement.AnyWorker`, recursive `ThisWorkflow` (`maxDepth`), 30s SQLite leases & fencing, worker crash recovery, `maxConcurrentSteps` backpressure, `@HealthCheck`, and cross-instance `app.cancel()` |
-| [**`06-enterprise-agent-mesh`**](./06-enterprise-agent-mesh/) | **P1** | Deterministic Multi-Service | 3-service mesh (`1-order-gateway`, `2-billing-a2a`, `3-catalog-mcp`) over `@A2AAgent` / `@A2AEndpoint`, `A2AMeshEnvelope`, `LimitError.MeshLoop`, MCP `_meta.callId` deduplication, and `agboss check --federation` Blast Radius |
-| [**`07-langgraph-migration`**](./07-langgraph-migration/) | **P0** | Deterministic Before/After Showcase | Side-by-side comparison of raw `@langchain/langgraph` (`before-langgraph/` with `Annotation.Root` God State, string edges, side effects in tools, dynamic system prompts) vs AGBoss (`after-agboss/` with narrow `@Dto`, Flow DSL, `@Router`, `@Action`, and `agboss check --strict`) |
+| [**`06-enterprise-agent-mesh`**](./06-enterprise-agent-mesh/) | **P1** | Deterministic Multi-Service | 3-service mesh (`1-order-gateway`, `2-billing-a2a`, `3-catalog-mcp`) over `@A2AAgent` / `@A2AEndpoint`, `A2AMeshEnvelope`, `LimitError.MeshLoop`, MCP `_meta.callId` deduplication, and `agboss check --against` Blast Radius |
+| [**`07-langgraph-migration`**](./07-langgraph-migration/) | **P0** | Deterministic Before/After Showcase | Side-by-side comparison of raw `@langchain/langgraph` (`before-langgraph/` with `Annotation.Root` God State, string edges, side effects in tools, dynamic system prompts) vs AGBoss (`after-agboss/` with narrow `@Dto`, Flow DSL, `@Router`, `@Action`, and `agboss check` with `language: { warnings: error }` in `gates.yaml`) |
 | [**`08-job-scout`**](./08-job-scout/) | **P1** | Deterministic / Offline (+ optional Live) | A real multi-step agent moved from the AGBoss monorepo: Jev `@Router` over three agents, Greenhouse `@Tool` with a per-job Jev judge, `@Rag` company notes, filesystem `@McpTool` save behind an approval pause, input/output guardrails, `@Budget` cutoff, VCR replay, and an offline demo with a ledger |
 | [**`09-review-loop-and-routing`**](./09-review-loop-and-routing/) | **P0** | Deterministic / Offline (+ optional Live) | The same credit application routed by a `DecidedBy.Code` router (0 calls, $0) and a `DecidedBy.Model` router (Jev) onto the same routes, `[router.routes-mismatch]` on a missing route, and a critique ↔ editor loop bounded by `maxVisits` and `historyOf(CreditMemoDto, { limit: 2 })`, ending on a defined finish when the critic never accepts |
 | [**`10-quorum-groups-and-replies`**](./10-quorum-groups-and-replies/) | **P1** | Deterministic / Offline (+ optional Live) | Four parallel reviews in two `.joinQuorumGroups(…)` groups, each answer through an arbiter chain (`.acceptedBy(code)`, `.acceptedBy(anyOf(code, model))`) with recorded `BranchVerdict`s and `rejectedBy`, `StepError.QuorumNotReached` on a deadline, and a free-text approval read by a `@ChannelInterpreter` into a capped order — an unreadable reply leaves the pause pending |
@@ -138,7 +138,7 @@ Or run any individual example directory standalone directly from the registry:
 ```bash
 cd 01-hello-agboss
 npm install
-npm run check     # Static graph analysis (agboss check --strict --cassettes) + TypeScript + ESLint
+npm run check     # Static graph analysis (agboss check + agboss gate check pull-request --cassettes) + TypeScript + ESLint
 npm test          # Deterministic offline unit & workflow tests ($0, no API key)
 npm run demo      # Local offline demonstration
 ```
@@ -151,7 +151,7 @@ Every example project exposes a consistent command contract:
 
 | Command | Description | Requires API Key? |
 | :--- | :--- | :--- |
-| `npm run check` | Static graph verification (`agboss check --strict --cassettes`: warnings are errors, cassettes checked) and TypeScript typechecking | No (`$0`) |
+| `npm run check` | Static graph verification (`agboss check` and `agboss gate check pull-request --cassettes`: `gates.yaml` makes warnings errors, cassettes checked) and TypeScript typechecking | No (`$0`) |
 | `npm test` | Deterministic offline unit, integration, and failure-injection tests | No (`$0`) |
 | `npm run demo` | Reproducible local demonstration of the project's proofs | No (`$0`) |
 | `npm run demo:live` | Optional live execution via OpenRouter (`OPENROUTER_API_KEY` in `.env`) | Yes |

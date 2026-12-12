@@ -15,7 +15,7 @@ const KEY_RETENTION = hours(24); // "Stripe retains keys for at least 24 hours"
 const searchText = (value: string): string => value.replaceAll("\\", "\\\\").replaceAll("'", "\\'");
 
 /** Stripe's official SDK (`stripe`), its `host`/`port`/`protocol` options pointed at the stub. */
-@Injectable({ deps: [Idempotency, GatewayStubService] })
+@Injectable({ effect: "writes-idempotent", reason: "every gateway call runs inside Idempotency.sendOnce under a business key", deps: [Idempotency, GatewayStubService] })
 export class StripeGatewayPayments extends GatewayPayments {
   constructor(
     private readonly idempotency: Idempotency,

@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { SupplierPurchaseDatabaseStorage } from "./storages/supplier-purchase.database-storage.js";
 import { PurchaseApplicationDailyBudget } from "./budgets/application-daily.budget.js";
 import { PurchaseExecutionBudget } from "./budgets/execution.budget.js";
@@ -24,6 +25,10 @@ import { SupplierPurchaseWorkflow } from "./workflows/supplier-purchase/supplier
   version: "1.0.0",
   storage: SupplierPurchaseDatabaseStorage,
   modelProvider: OpenRouterModelProvider,
+  defaults: {
+    models: { maxTokens: 2048 },
+    actions: { timeout: seconds(15) },
+  },
   workflows: [SupplierPurchaseWorkflow, BudgetRaiseWorkflow],
   providers: [OpenRouterModelProvider, DecisionsModelProvider, ApproverInbox, BudgetOwnerInbox],
   channels: [ConsoleApproverChannel, InboxBudgetOwnerChannel],

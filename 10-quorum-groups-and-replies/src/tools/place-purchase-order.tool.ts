@@ -17,6 +17,7 @@ const referenceOf = (key: string): string =>
 @Tool({
   name: "place-purchase-order-tool",
   description: "Places a purchase order once an approver approves it",
+  effect: "read-only",
   input: PlacePurchaseOrderDto,
   output: PurchaseOrderPlacedDto,
   approval: PurchaseApproverToolApproval,

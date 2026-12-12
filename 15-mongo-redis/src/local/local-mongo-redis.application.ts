@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { RECOUNT_BUDGETS } from "../budgets/index.js";
 import { RecountWorkflow } from "../workflows/recount/recount.workflow.js";
 import { ShelfWorkflow } from "../workflows/shelf/shelf.workflow.js";
@@ -15,6 +16,7 @@ import { LocalDatabaseStorage } from "./local.database-storage.js";
   storage: LocalDatabaseStorage,
   workflows: [RecountWorkflow, ShelfWorkflow],
   budgets: RECOUNT_BUDGETS,
+  defaults: { actions: { timeout: seconds(30) } },
   executionLimits: { maxConcurrentSteps: 4 },
 })
 export class LocalMongoRedisApplication {}

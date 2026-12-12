@@ -140,7 +140,7 @@ export async function startPricingApiStubServer(): Promise<PricingApiStubServer>
  * - Validating endpoint configuration and reachability in `async onInit()`
  * - Passing `signal: this.executionContext.signal` and `"Idempotency-Key": this.executionContext.step.idempotencyKey` to `fetch()`
  */
-@Injectable({ deps: [helloEnv, ExecutionContext] })
+@Injectable({ deps: [helloEnv, ExecutionContext], effect: "reads" })
 export class PricingCatalogService {
   constructor(
     private readonly settings: InferEnv<typeof helloEnv>,

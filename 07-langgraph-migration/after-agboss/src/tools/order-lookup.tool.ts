@@ -6,6 +6,7 @@ import { OrderBookService } from "../services/order-book.service.js";
 @Tool({
   name: "order-lookup-tool",
   description: "What is known about an order",
+  effect: "read-only",
   input: OrderLookupDto,
   output: OrderFactsDto,
   deps: [OrderBookService],

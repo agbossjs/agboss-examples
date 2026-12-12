@@ -7,7 +7,10 @@ export interface PaymentCaptureResult {
   readonly capturedAmountUsd: number;
 }
 
-@Injectable()
+@Injectable({
+  effect: "writes-idempotent",
+  reason: "payment operation ledger deduplicates authorize and void by idempotencyKey",
+})
 export class FakePaymentService {
   authorizeAndCapture(params: {
     readonly bookingId: string;

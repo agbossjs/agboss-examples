@@ -8,6 +8,8 @@ import { PaymentBooksService } from "../services/payment-books.service.js";
 @Action({
   name: "capture-shipment-action",
   description: "Captures one shipment of the order's authorization",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside GatewayPayments.sendOnce",
   input: { capture: CaptureRequestDto },
   output: MovementDto,
   deps: [GatewayPayments, PaymentBooksService],

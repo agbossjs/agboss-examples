@@ -483,7 +483,7 @@ describe("08-job-scout registration (agbossjs/agboss#489)", () => {
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     assert.equal(
       pkg.scripts.check,
-      "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+      "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     );
     assert.equal(pkg.scripts.test, "vitest run");
     assert.equal(pkg.scripts.demo, "tsx src/scripts/demo.ts");
@@ -565,7 +565,7 @@ describe("09-review-loop-and-routing registration (agbossjs/agboss#490)", () => 
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     assert.equal(
       pkg.scripts.check,
-      "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+      "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     );
     assert.equal(pkg.scripts.test, "vitest run");
     assert.equal(pkg.scripts.demo, "tsx src/scripts/demo.ts");
@@ -663,7 +663,7 @@ describe("10-quorum-groups-and-replies registration (agbossjs/agboss#491)", () =
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     assert.equal(
       pkg.scripts.check,
-      "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+      "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     );
     assert.equal(pkg.scripts.test, "vitest run");
     assert.equal(pkg.scripts.demo, "tsx src/scripts/demo.ts");
@@ -743,7 +743,7 @@ describe("11-safe-payments registration (agbossjs/agboss#654)", () => {
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     assert.equal(
       pkg.scripts.check,
-      "agboss check --application scenarios/processes/pod.application.ts --strict --cassettes && agboss check --strict --cassettes && tsc --noEmit && eslint .",
+      "agboss check --application scenarios/processes/pod.application.ts && agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     );
     assert.equal(pkg.scripts.test, "vitest run");
     assert.equal(pkg.scripts.demo, "tsx src/scripts/demo.ts");
@@ -807,7 +807,7 @@ describe("12-payment-gateways registration (agbossjs/agboss#655)", () => {
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     assert.equal(
       pkg.scripts.check,
-      "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+      "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     );
     assert.equal(pkg.scripts.test, "vitest run");
     assert.equal(pkg.scripts.demo, "tsx src/scripts/demo.ts");
@@ -861,7 +861,7 @@ describe("13-rag-reranking registration (agbossjs/agboss#703)", () => {
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
     assert.equal(
       pkg.scripts.check,
-      "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+      "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     );
     assert.equal(pkg.scripts.test, "vitest run");
     assert.equal(pkg.scripts.demo, "tsx src/scripts/demo.ts");

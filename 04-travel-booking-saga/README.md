@@ -18,6 +18,7 @@
 - `src/http/server.ts` — Node HTTP server wrapping `createApp(TravelBookingSagaApplication)`
 - `tests/` — Mirrors `src/`:
   - `tests/actions/reserve-flight.action.test.ts`
+  - `tests/agents/saga-agents.agent.test.ts`
   - `tests/http/server.test.ts`
   - `tests/workflows/payment-saga/payment-saga.workflow.test.ts`
 
@@ -33,8 +34,20 @@ npm run demo
 
 AGBoss guarantees static compensation coverage checking (`[flow.uncompensated-action]`), reverse-order LIFO compensation dispatch on downstream failure/cancellation/budget cutoff, and deterministic `executionContext.step.idempotencyKey` propagation to every `@Action` and `@Tool`. End-to-end idempotency of external side effects (such as preventing duplicate airline reservations or payment captures across network retries) relies on the external service or downstream ledger honoring the passed `idempotencyKey`.
 
-## The 0.1.1 shape of this example
+## Signing & Gates Walkthrough (Day-0 `gates.yaml`)
 
+This example ships with a Day-0 `gates.yaml` (`signing: { mode: hardware }`) and uninitialized signing (`signers.jsonl` and `eval-suites/baselines/` are intentionally absent so clones run cleanly without hardware keys). To initialize hardware-backed signing on your own fork:
+
+```bash
+npx agboss signers init
+npx agboss eval approve
+```
+
+If you lose your hardware key or fork this project, reset local trust artifacts (`signers.jsonl`, `eval-suites/approvals.jsonl`, `eval-suites/baselines/` or `npx agboss signers reset` on an initialized fork) and re-run `npx agboss signers init`.
+
+## The 0.1.2 shape of this example
+
+- Every `@Action`, `@Tool`, and stateful `@Injectable` declares its `effect` (`#1459`), compensating actions (`CancelFlightCompensationAction`, `CancelHotelCompensationAction`, `RefundPaymentCompensationAction`) declare `effect: "idempotent"` and guard writes with `Idempotency.runOnce`, components hold zero in-process mutable state (`#1460`), and explicit `timeout`, `maxTokens`, and `maxStreamDuration` bounds are configured (`#1462`).
 - The booking approval is a `@ToolApproval` (`BookingApprovalToolApproval`: `respondent: PauseRespondent.Delegate`, `timeout: hours(4)`)
   named by the tool (`approval:`), and two `@Channel({ target, ttl })` classes carry it: the travel manager's and the deputy's
   (`app.reassignPause({ channel })` moves an open approval across them); a `@ChannelSelector` picks the manager's for a new one.
@@ -42,6 +55,6 @@ AGBoss guarantees static compensation coverage checking (`[flow.uncompensated-ac
   methods are `@Arbitrate(Agent)`. A saga step that is an action counts as a step: `executionLimits.maxSteps` is set where
   the worst path is longer than the 0.1.0 default.
 - The model provider is explicit (`SagaOfflineModelProvider` is the application's `modelProvider`); the rows go to
-  `TravelSagaDatabaseStorage` (`@DatabaseStorage` on `SqliteDriver`, the PII key via `defineEnv`); the HTTP server names the
+  `TravelSagaDatabaseStorage` (`@DatabaseStorage` on `SqliteDriver`, `piiSecret` and `idempotencySecret` via `defineEnv`); the HTTP server names the
   tenant (`default`) in `resume` and `cancel`.
 - The demo lives in `src/scripts/`, which `agboss check` does not load.

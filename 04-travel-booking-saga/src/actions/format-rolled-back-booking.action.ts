@@ -8,6 +8,7 @@ import { TravelBookingRequestDto } from "../dto/travel-booking-request.dto.js";
   name: "format-rolled-back-booking-action",
   description:
     "Formats a clean ROLLED_BACK outcome after LIFO compensations run on the error side-path",
+  effect: "read-only",
   input: {
     request: TravelBookingRequestDto,
     flight: FlightReservationDto,

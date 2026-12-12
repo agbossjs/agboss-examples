@@ -16,7 +16,7 @@ import { PageRequestDto, PageTextDto } from "../dto/page.dto.js";
   output: PageTextDto,
   timeout: seconds(30),
   maxResultSize: kilobytes(16),
-  readOnly: true,
+  effect: "read-only",
   deps: [ExecutionContext, StealthBrowser],
 })
 export class OpenPageStealth implements ToolHandler<PageRequestDto, PageTextDto> {

@@ -7,6 +7,7 @@ import { ResumeRequest, ResumeText } from "./read-resume.dto.js";
   name: "read-resume-tool",
   description:
     "Read the user's resume from a local file (.pdf, .md or .txt). Pass the path exactly as the user gave it.",
+  effect: "read-only",
   input: ResumeRequest,
   output: ResumeText,
   deps: [ResumeReader],

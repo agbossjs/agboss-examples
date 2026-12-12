@@ -105,13 +105,13 @@ export async function runFederationBlastRadiusProof(): Promise<FederationVerific
 
   const compatibleRun = await runProcess(
     "npx",
-    ["agboss", "check", "--federation", compatibleDir, "--json"],
+    ["agboss", "check", "--against", compatibleDir, "--json"],
     { cwd: projectRoot },
   );
 
   const breakingRun = await runProcess(
     "npx",
-    ["agboss", "check", "--federation", breakingDir, "--json"],
+    ["agboss", "check", "--against", breakingDir, "--json"],
     { cwd: projectRoot },
   );
 

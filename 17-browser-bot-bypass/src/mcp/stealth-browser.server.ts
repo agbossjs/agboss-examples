@@ -20,6 +20,10 @@ const SERVER_MAIN = fileURLToPath(new URL("../scripts/stealth-browser.server-mai
   args: ["--import", "tsx", SERVER_MAIN, ...(process.env.BROWSER_FACTORY === "fake" ? ["--fake"] : [])],
   // the child reads the variable the application reads: the allowed origins (the list of `parseAllowlist`)
   env: { BROWSER_ALLOWED_ORIGINS: browserEnv.allowedOrigins },
+  effect: "reads",
+  toolEffects: {
+    open_page: "reads",
+  },
   tools,
 })
 export class StealthBrowserServer extends McpServerClient<typeof tools> {}

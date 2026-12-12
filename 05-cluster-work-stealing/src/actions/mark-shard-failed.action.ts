@@ -5,6 +5,7 @@ import { DecomposeNodeDto } from "../dto/decompose-node.dto.js";
 @Action({
   name: "mark-shard-failed-action",
   description: "Marks a shard node as soft-failed",
+  effect: "read-only",
   input: { node: DecomposeNodeDto },
   output: DecomposeFailedDto,
 })

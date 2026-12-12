@@ -1,10 +1,10 @@
 // agbossjs/agboss#891: the store packages the examples pack, install and verify.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, it } from "node:test";
+import { after, describe, it } from "node:test";
 import { packedStoresOf, STORE_PACKAGES, storeProbeScriptOf, storesToPack } from "./store-packages.mjs";
 
 const PIN = {
@@ -13,9 +13,15 @@ const PIN = {
   redis: { repository: "agbossjs/redis", sha: "c".repeat(40) },
 };
 
-/** A consumer folder with one fake package per entry: `{ name, source }`. */
+const consumers = [];
+after(() => {
+  for (const dir of consumers.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+/** A consumer folder (removed after the run) with one fake package per entry: `{ name, source }`. */
 function consumerWith(packages) {
   const dir = mkdtempSync(join(tmpdir(), "store-probe-"));
+  consumers.push(dir);
   for (const { name, source } of packages) {
     const at = join(dir, "node_modules", ...name.split("/"));
     mkdirSync(at, { recursive: true });

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -6,7 +6,9 @@ import { claudeCliModelProvider } from "../../src/cli-providers/claude-cli.provi
 import { CodexCliModelProvider } from "../../src/cli-providers/codex-cli.provider.js";
 import { fakeCli, MemoryLogger, RealClock, request, type FakeCli } from "./harness.js";
 
+const orderFolders: string[] = [];
 afterEach(() => {
+  for (const folder of orderFolders.splice(0)) rmSync(folder, { recursive: true, force: true });
   delete process.env.AGBOSS_CODEX_BINARY;
   delete process.env.AGBOSS_CLAUDE_BINARY;
 });
@@ -64,7 +66,9 @@ describe("a call is cancelled, or times out", () => {
 
 describe("one CLI process at a time", () => {
   it("runs concurrent calls one after the other, across vendors", async () => {
-    const order = join(mkdtempSync(join(tmpdir(), "order-")), "order.log");
+    const orderFolder = mkdtempSync(join(tmpdir(), "order-"));
+    orderFolders.push(orderFolder);
+    const order = join(orderFolder, "order.log");
     const codex = fakeCli(["codex/text.jsonl"], "slow", order);
     const claude = fakeCli(["claude/tool-call.jsonl"], "slow", order);
     process.env.AGBOSS_CODEX_BINARY = codex.binary;

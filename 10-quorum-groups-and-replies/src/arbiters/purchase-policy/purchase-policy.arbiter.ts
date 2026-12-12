@@ -1,4 +1,4 @@
-import { Arbiter, Arbitrate, ArbiterModel, Decision, type ArbiterAnswerOf } from "@agboss/core";
+import { Arbiter, Arbitrate, ArbiterDecisionModel, Decision, type ArbiterAnswerOf } from "@agboss/core";
 import { BudgetCheckAgent } from "../../agents/budget-check/budget-check.agent.js";
 import { ComplianceReviewAgent } from "../../agents/compliance-review/compliance-review.agent.js";
 import { LegalReviewAgent } from "../../agents/legal-review/legal-review.agent.js";
@@ -22,12 +22,13 @@ import { DECISION_MODEL } from "../../model-providers/models.js";
  */
 @Arbiter({
   name: "purchase-policy-arbiter",
-  deps: [ArbiterModel],
+  maxModelCalls: 1,
+  deps: [ArbiterDecisionModel],
   model: DECISION_MODEL,
   modelProvider: DecisionsModelProvider,
 })
 export class PurchasePolicyArbiter {
-  constructor(private readonly arbiterModel: ArbiterModel) {}
+  constructor(private readonly arbiterModel: ArbiterDecisionModel) {}
 
   @Arbitrate(LegalReviewAgent)
   fromLegalReview(answer: ArbiterAnswerOf<typeof LegalReviewAgent>): Promise<boolean> {

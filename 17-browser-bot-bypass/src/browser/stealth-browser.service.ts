@@ -9,7 +9,7 @@ import { parseAllowlist } from "./origin-allowlist.js";
  * closed by `onDestroy` when `app.close()` has let the running executions finish — the core's
  * lifecycle hook for "a connection, a pool, a browser" (Wiki → App → Lifecycle hooks).
  */
-@Injectable({ deps: [browserEnv, BrowserFactory] })
+@Injectable({ effect: "reads", deps: [browserEnv, BrowserFactory] })
 export class StealthBrowser implements OnDestroy {
   /** The handle: a resource the hooks own; the service itself keeps nothing. */
   readonly handle: BrowserHandle;

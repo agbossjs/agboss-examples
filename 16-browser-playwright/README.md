@@ -60,7 +60,7 @@ npm ci
 npm run browsers   # playwright install chromium — once; CI does it too
 npm run demo       # both ways against the local site: read, look, file, refuse 127.0.0.1; the browser closes with the app
 npm test           # the same, asserted; the allowlist, the redirects, the crash and the lifecycle
-npm run check      # agboss check --strict --cassettes + tsc + eslint
+npm run check      # agboss check + agboss gate check pull-request + tsc + eslint
 ```
 
 Offline and $0: a headless Chromium against a site the demo and the tests start on `127.0.0.1`, the
@@ -118,3 +118,17 @@ src/offline/offline-openrouter.ts        the demo's scripted OpenRouter wire
 - **A live run** (optional, your key): `OPENROUTER_API_KEY=… npm run demo:live` — the same two ways
   with a cheap model (`openai/gpt-4.1-nano`) against the same local site, well under a cent. The model's
   wording and its choices vary between runs; the demo prints them and checks nothing live.
+
+## 5. Policy Signing (Day-0 Dormant Hardware Mode)
+
+`gates.yaml` ships with `signing: { mode: hardware }` dormant until a signer registry is initialized. No `signers.jsonl` is committed in this example so `agboss gate check pull-request --cassettes` runs offline out of the box.
+
+To activate hardware-backed policy signing on your fork:
+
+```bash
+# Enroll the initial hardware-backed signer key (Touch ID / YubiKey / SSH sk-* key)
+npx agboss signers init
+
+# Re-enroll or clear local signer state while iterating before the first protected merge
+npx agboss signers reset
+```

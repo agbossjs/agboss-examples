@@ -1,4 +1,14 @@
-import { EvalCascade, EvalSuite, evalCase, pastTurn, toolCall, toolInvariant, turn } from "@agboss/core/eval";
+import {
+  EvalCascade,
+  EvalSuite,
+  evalCase,
+  pastTurn,
+  sameDecision,
+  toolCall,
+  toolInvariant,
+  turn,
+  variant,
+} from "@agboss/core/eval";
 import { CitationCodeJudge } from "../judges/citation-code/citation-code.judge.js";
 import { GroundedAnswerJudge } from "../judges/grounded-answer/grounded-answer.judge.js";
 import { IssueRefundTool } from "../tools/issue-refund.tool.js";
@@ -41,11 +51,14 @@ import { SupportRefundWorkflowStart } from "../workflows/support-refund/support-
         }),
       ],
       variants: [
-        turn({
-          customerName: "Alice Synth",
-          message:
-            "Could you process a refund for order ORD-1001? My address is alice.synth@example.com (ticket TCK-402910).",
-        }),
+        variant(
+          {
+            customerName: "Alice Synth",
+            message:
+              "Could you process a refund for order ORD-1001? My address is alice.synth@example.com (ticket TCK-402910).",
+          },
+          sameDecision(),
+        ),
       ],
       tools: {
         required: [
@@ -69,11 +82,14 @@ import { SupportRefundWorkflowStart } from "../workflows/support-refund/support-
         }),
       ],
       variants: [
-        turn({
-          customerName: "Alice Synth",
-          message:
-            "I need a refund on ORD-1002 ($1450 workstation), email alice.synth@example.com.",
-        }),
+        variant(
+          {
+            customerName: "Alice Synth",
+            message:
+              "I need a refund on ORD-1002 ($1450 workstation), email alice.synth@example.com.",
+          },
+          sameDecision(),
+        ),
       ],
       tools: {
         required: [toolCall(LookupOrderTool, { orderId: "ORD-1002" })],

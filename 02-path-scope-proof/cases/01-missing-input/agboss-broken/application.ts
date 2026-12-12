@@ -1,6 +1,6 @@
 import { Action, type ActionHandler, Application, Budget, BudgetPeriod, BudgetScope, type BudgetHandler, DecidedBy, type InputOf, type OutputOf, type Route, Router, type RouterHandler, Workflow, WorkflowFinish, WorkflowStart, route, onStart, onAction, toAction, Ttl } from "@agboss/core";
 import { Integer, Text } from "@agboss/core/dto";
-import { usd, type Usd } from "@agboss/core/units";
+import { seconds, usd, type Usd } from "@agboss/core/units";
 
 export class CheckoutRequestDto {
   @Text({ prompt: "Order identifier" })
@@ -35,6 +35,8 @@ export class InvoiceSummaryDto {
 @Action({
   name: "apply-vip-coupon-action",
   description: "Computes 20% VIP promotional coupon discount",
+  effect: "read-only",
+  timeout: seconds(5),
   input: { request: CheckoutRequestDto },
   output: CouponDiscountDto,
 })
@@ -50,6 +52,8 @@ export class ApplyVipCouponAction implements ActionHandler<ApplyVipCouponAction>
 @Action({
   name: "render-invoice-action",
   description: "Renders final invoice assuming CouponDiscountDto was produced on every path",
+  effect: "read-only",
+  timeout: seconds(5),
   input: {
     request: CheckoutRequestDto,
     coupon: CouponDiscountDto,
@@ -152,5 +156,6 @@ export class Case01BrokenExecBudget implements BudgetHandler {
   version: "0.1.0",
   workflows: [MissingInputBrokenWorkflow],
   budgets: [Case01BrokenAppBudget, Case01BrokenTenantBudget, Case01BrokenExecBudget],
+  defaults: { actions: { timeout: seconds(5) } },
 })
 export class MissingInputBrokenApplication {}

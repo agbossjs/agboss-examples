@@ -1,6 +1,6 @@
 {
   "name": "rag-reranking",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -9,19 +9,20 @@
     "application": "src/handbook.application.ts"
   },
   "scripts": {
+    "postinstall": "agboss check --sync-only",
     "types": "agboss check",
     "describe": "agboss describe",
     "lint": "eslint .",
-    "check": "agboss check --strict --cassettes && tsc --noEmit && eslint .",
+    "check": "agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     "test": "vitest run",
     "demo": "tsx src/scripts/demo.ts"
   },
   "dependencies": {
-    "@agboss/core": "^0.1.1",
+    "@agboss/core": "^0.1.2",
     "cohere-ai": "8.1.0"
   },
   "devDependencies": {
-    "@agboss/cli": "^0.1.1",
+    "@agboss/cli": "^0.1.2",
     "@eslint/js": "^9.39.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.0.0",

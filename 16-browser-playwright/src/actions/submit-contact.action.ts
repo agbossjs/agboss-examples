@@ -14,6 +14,8 @@ import { ContactDesk } from "../services/contact-desk.service.js";
 @Action({
   name: "submit-contact-action",
   description: "Files a request with the support desk through its contact form, once per reference",
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside ContactDesk.sendOnce under contact:<reference>",
   input: { request: ContactRequestDto },
   output: ContactReceiptDto,
   deps: [ContactDesk],

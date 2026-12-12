@@ -7,6 +7,7 @@ import { JobReceiptDto } from "../dto/job-receipt.dto.js";
 @Action({
   name: "summarize-batch-action",
   description: "Counts the jobs of the batch that were done and that failed, and the workers that did them",
+  effect: "read-only",
   input: { results: listOf(JobReceiptDto, JobFailedDto) },
   output: BatchDoneDto,
 })

@@ -6,6 +6,7 @@ import { RefundPolicyRetriever } from "../../retrievers/refund-policy.retriever.
 import { InMemoryKnowledgeIndexService } from "../../services/in-memory-knowledge-index.service.js";
 import { InjectionDetectorService } from "../../services/injection-detector.service.js";
 import { OrderBookService } from "../../services/order-book.service.js";
+import { RefundLedgerService } from "../../services/refund-ledger.service.js";
 import { PolicyDriftCompactionService } from "../../services/policy-drift-compaction.service.js";
 import { TicketPatternService } from "../../services/ticket-pattern.service.js";
 import { SupportRefundWorkflowFinish } from "./support-refund.workflow-finish.js";
@@ -24,6 +25,7 @@ import { SupportRefundWorkflowStart } from "./support-refund.workflow-start.js";
   toolInterceptors: [RefundPolicyToolInterceptor],
   providers: [
     OrderBookService,
+    RefundLedgerService,
     TicketPatternService,
     InjectionDetectorService,
     PolicyDriftCompactionService,

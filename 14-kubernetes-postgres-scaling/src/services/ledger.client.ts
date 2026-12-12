@@ -8,7 +8,7 @@ export interface LedgerEntryDto {
 }
 
 /** The ledger's answer, checked field by field. */
-function entryOf(value: unknown): LedgerEntryDto {
+export function parseLedgerEntry(value: unknown): LedgerEntryDto {
   const { entryId, jobId } = (value ?? {}) as Record<string, unknown>;
   if (typeof entryId !== "string" || typeof jobId !== "string")
     throw new Error("the ledger answered without an entry id or a job id");
@@ -17,10 +17,9 @@ function entryOf(value: unknown): LedgerEntryDto {
 
 /**
  * The other system's ledger (`<ledgerUrl>/ledger`): `record` applies an entry once per
- * Idempotency-Key — a repeat gets the first entry back —, `find` looks a job's entry up, for
- * `reconcile` when an earlier attempt's outcome is unknown.
+ * Idempotency-Key — a repeat gets the first entry back —, `find` looks a job's entry up.
  */
-@Injectable({ deps: [scalingEnv] })
+@Injectable({ effect: "writes-external", deps: [scalingEnv] })
 export class LedgerClient {
   constructor(private readonly settings: InferEnv<typeof scalingEnv>) {}
 
@@ -35,7 +34,7 @@ export class LedgerClient {
       signal: options.signal,
     });
     if (!response.ok) throw new Error(`the ledger refused the entry: HTTP ${String(response.status)}`);
-    return entryOf(await response.json());
+    return parseLedgerEntry(await response.json());
   }
 
   async find(jobId: string, signal: AbortSignal): Promise<LedgerEntryDto | undefined> {
@@ -43,6 +42,6 @@ export class LedgerClient {
     const response = await fetch(url, { signal });
     if (response.status === 404) return undefined;
     if (!response.ok) throw new Error(`the ledger lookup failed: HTTP ${String(response.status)}`);
-    return entryOf(await response.json());
+    return parseLedgerEntry(await response.json());
   }
 }

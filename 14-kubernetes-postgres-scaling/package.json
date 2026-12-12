@@ -1,6 +1,6 @@
 {
   "name": "kubernetes-postgres-scaling",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -9,10 +9,11 @@
     "application": "src/kubernetes-scaling.application.ts"
   },
   "scripts": {
+    "postinstall": "agboss check --sync-only",
     "types": "agboss check",
     "describe": "agboss describe",
     "lint": "eslint .",
-    "check": "agboss check --application src/local/local-scaling.application.ts --strict --cassettes && agboss check --strict --cassettes && tsc --noEmit && eslint .",
+    "check": "agboss check --application src/local/local-scaling.application.ts && agboss check && agboss gate check pull-request --cassettes && tsc --noEmit && eslint .",
     "check:k8s": "sh scripts/check-k8s.sh",
     "test": "vitest run",
     "demo": "tsx src/scripts/demo.ts",
@@ -23,14 +24,14 @@
     "cluster:down": "node scripts/cluster/down.mjs"
   },
   "dependencies": {
-    "@agboss/core": "^0.1.1",
-    "@agboss/postgres": "^0.1.1",
+    "@agboss/core": "^0.1.2",
+    "@agboss/postgres": "^0.1.2",
     "@opentelemetry/exporter-prometheus": "0.222.0",
     "@opentelemetry/resources": "2.11.0",
     "@opentelemetry/sdk-metrics": "2.11.0"
   },
   "devDependencies": {
-    "@agboss/cli": "^0.1.1",
+    "@agboss/cli": "^0.1.2",
     "@eslint/js": "^9.39.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@types/node": "^22.0.0",

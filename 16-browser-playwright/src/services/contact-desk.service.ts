@@ -22,7 +22,11 @@ interface TicketRow {
  * reference, as a payment API does per idempotency key (Wiki → Payments, Payment scenarios PS1, PS5).
  * Way A (the tool, the action) and Way B (the MCP tool) both send through this one function.
  */
-@Injectable({ deps: [Idempotency, SharedBrowser, siteEnv] })
+@Injectable({
+  effect: "writes-idempotent",
+  reason: "wraps every form submission in Idempotency.sendOnce under contact:<reference>",
+  deps: [Idempotency, SharedBrowser, siteEnv],
+})
 export class ContactDesk {
   constructor(
     private readonly idempotency: Idempotency,

@@ -6,6 +6,7 @@ import { OfflineNoopTransport } from "../../../../../scripts/tooling/offline-tra
   name: "catalog-offline-model-provider",
   description: "Offline model provider for CatalogApplication",
   timeout: seconds(30),
+  maxStreamDuration: minutes(2),
   cost: ModelCost.fromResponse(),
   circuitBreakerPolicy: CircuitBreakerPolicy.fixed({
     failureThreshold: 5,

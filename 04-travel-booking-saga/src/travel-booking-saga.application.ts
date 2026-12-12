@@ -1,9 +1,12 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { SagaApplicationDailyBudget } from "./budgets/saga-application-daily.budget.js";
 import { SagaExecutionBudget } from "./budgets/saga-execution.budget.js";
 import { SagaTenantDailyBudget } from "./budgets/saga-tenant-daily.budget.js";
 import {
   BookingApprovalChannelSelector,
+  ChannelAskMonitorService,
+  ChannelInboxService,
   CorporateBookingApprovalChannel,
   DeputyBookingApprovalChannel,
 } from "./channels/corporate-booking-approval.channel.js";
@@ -16,16 +19,20 @@ import { QuorumSagaWorkflow } from "./workflows/quorum-saga/quorum-saga.workflow
 
 @Application({
   name: "travel-booking-saga-application",
-  version: "0.1.1",
-  storage: TravelSagaDatabaseStorage, // its own PII key (#825), read through defineEnv
-  modelProvider: SagaOfflineModelProvider, // every model of the saga: the offline script
+  version: "0.1.2",
+  storage: TravelSagaDatabaseStorage,
+  modelProvider: SagaOfflineModelProvider,
   workflows: [
     PaymentSagaWorkflow,
     BudgetSagaWorkflow,
     HitlHoldSagaWorkflow,
     QuorumSagaWorkflow,
   ],
-  providers: [SagaOfflineModelProvider],
+  providers: [
+    SagaOfflineModelProvider,
+    ChannelInboxService,
+    ChannelAskMonitorService,
+  ],
   channels: [CorporateBookingApprovalChannel, DeputyBookingApprovalChannel],
   channelSelectors: [BookingApprovalChannelSelector],
   budgets: [
@@ -33,5 +40,9 @@ import { QuorumSagaWorkflow } from "./workflows/quorum-saga/quorum-saga.workflow
     SagaTenantDailyBudget,
     SagaExecutionBudget,
   ],
+  defaults: {
+    actions: { timeout: seconds(15) },
+    models: { maxTokens: 512 },
+  },
 })
 export class TravelBookingSagaApplication {}

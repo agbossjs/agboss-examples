@@ -1,20 +1,30 @@
+import { DatabaseSync } from "node:sqlite";
 import { Injectable } from "@agboss/core";
 import type { SkuDetailsDto } from "../dto/sku-details.dto.js";
 
-let catalogExecutionCount = 0;
+const catalogDb = new DatabaseSync(":memory:");
+catalogDb.exec(`
+  CREATE TABLE catalog_lookups (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    sku TEXT NOT NULL
+  );
+`);
 
 export function resetCatalogExecutionCount(): void {
-  catalogExecutionCount = 0;
+  catalogDb.exec("DELETE FROM catalog_lookups");
 }
 
 export function getCatalogExecutionCount(): number {
-  return catalogExecutionCount;
+  const row = catalogDb
+    .prepare("SELECT COUNT(*) AS cnt FROM catalog_lookups")
+    .get() as { cnt: number };
+  return row.cnt;
 }
 
-@Injectable()
+@Injectable({ effect: "writes-db" })
 export class CatalogInventoryService {
   lookup(sku: string): Promise<SkuDetailsDto> {
-    catalogExecutionCount += 1;
+    catalogDb.prepare("INSERT INTO catalog_lookups (sku) VALUES (?)").run(sku);
     return Promise.resolve({
       sku,
       title: `Enterprise Rack Module (${sku})`,

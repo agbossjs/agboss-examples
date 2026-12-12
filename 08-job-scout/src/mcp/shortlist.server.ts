@@ -12,6 +12,11 @@ const tools = {
 /** The official filesystem MCP server, limited to the shortlist folder. */
 @McpServer({
   name: "shortlist",
+  effect: "writes-external",
+  toolEffects: {
+    list_directory: "reads",
+    read_text_file: "reads",
+  },
   transport: McpTransport.Stdio,
   command: process.execPath,
   args: [FILESYSTEM_SERVER, SHORTLIST_DIR],

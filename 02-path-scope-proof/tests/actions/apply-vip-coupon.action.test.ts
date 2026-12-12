@@ -1,13 +1,26 @@
 import { testUnit } from "@agboss/core/testing";
+import { usd } from "@agboss/core/units";
 import { describe, expect, it } from "vitest";
 import { ApplyVipCouponAction } from "../../src/actions/apply-vip-coupon.action.js";
 import { BuildReceiptAction } from "../../src/actions/build-receipt.action.js";
 import { CalculateInitialShippingAction } from "../../src/actions/calculate-initial-shipping.action.js";
+import { CapturePaymentAction } from "../../src/actions/capture-payment.action.js";
+import { ComputeLoyaltyAdjustmentAction } from "../../src/actions/compute-loyalty-adjustment.action.js";
+import { ComputeTaxBranchBAction } from "../../src/actions/compute-tax-branch-b.action.js";
+import { ComputeTaxAction } from "../../src/actions/compute-tax.action.js";
+import { FormatDeclinedReceiptAction } from "../../src/actions/format-declined-receipt.action.js";
+import { InitialQuoteAction } from "../../src/actions/initial-quote.action.js";
+import { MutateDestinationAction } from "../../src/actions/mutate-destination.action.js";
+import { PaymentCaptureError } from "../../src/actions/payment-capture.error.js";
+import { RecomputeShippingAction } from "../../src/actions/recompute-shipping.action.js";
 import { ReconcileInvoiceAction } from "../../src/actions/reconcile-invoice.action.js";
 import { ReleaseSeatCompensationAction } from "../../src/actions/release-seat-compensation.action.js";
 import { RenderInvoiceAction } from "../../src/actions/render-invoice.action.js";
 import { RenderStandardInvoiceAction } from "../../src/actions/render-standard-invoice.action.js";
 import { ReserveSeatAction } from "../../src/actions/reserve-seat.action.js";
+import { SuiteAppBudget } from "../../src/budgets/suite-app.budget.js";
+import { SuiteExecBudget } from "../../src/budgets/suite-exec.budget.js";
+import { SuiteTenantBudget } from "../../src/budgets/suite-tenant.budget.js";
 
 
 describe("Invoice, Shipping, Reconciliation & Saga Actions (@Action)", () => {
@@ -105,5 +118,61 @@ describe("Invoice, Shipping, Reconciliation & Saga Actions (@Action)", () => {
       reservation: reservation,
     });
     expect(releaseRes.output).toBeUndefined();
+  });
+
+  it("covers destination mutation, recompute shipping, tax, parallel quote/loyalty/tax, payment capture, declined receipt, and budgets", async () => {
+    const { output: mutated } = await testUnit(MutateDestinationAction)({
+      draft: {
+        orderId: "ORD-30",
+        subtotalCents: 10_000,
+        destinationCountry: "US",
+        requestedCountryChange: "DE",
+      },
+    });
+    expect(mutated.destinationCountry).toBe("DE");
+    expect(mutated.requestedCountryChange).toBe("");
+
+    const { output: recomputed } = await testUnit(RecomputeShippingAction)({ draft: mutated });
+    expect(recomputed).toEqual({ shippingCents: 4_500, quotedForCountry: "DE" });
+
+    const { output: deTax } = await testUnit(ComputeTaxAction)({ draft: mutated });
+    expect(deTax).toEqual({ taxCents: 1_900 });
+
+    const { output: quote } = await testUnit(InitialQuoteAction)({
+      cart: { cartId: "C-1", baseCents: 10_000 },
+    });
+    expect(quote).toEqual({ totalCents: 10_000, source: "initial-quote" });
+
+    const { output: loyalty } = await testUnit(ComputeLoyaltyAdjustmentAction)({ quote });
+    expect(loyalty).toEqual({ discountCents: 2_000 });
+
+    const { output: branchTax } = await testUnit(ComputeTaxBranchBAction)({ quote });
+    expect(branchTax).toEqual({ taxCents: 1_000 });
+
+    const runCapture = testUnit(CapturePaymentAction);
+    const { output: captured } = await runCapture({
+      booking: { bookingId: "BK-1", amountCents: 20_000 },
+      reservation: { reservationCode: "RES-BK-1" },
+    });
+    expect(captured).toEqual({ transactionId: "TX-RES-BK-1", status: "CAPTURED" });
+
+    await expect(
+      runCapture({
+        booking: { bookingId: "BK-2", amountCents: 80_000 },
+        reservation: { reservationCode: "RES-BK-2" },
+      }),
+    ).rejects.toThrow(PaymentCaptureError);
+
+    const { output: declined } = await testUnit(FormatDeclinedReceiptAction)({
+      reservation: { reservationCode: "RES-BK-2" },
+    });
+    expect(declined).toEqual({
+      transactionId: "COMPENSATED-RES-BK-2",
+      status: "COMPENSATED_AND_DECLINED",
+    });
+
+    expect(new SuiteAppBudget().maxSpend()).toBeGreaterThan(usd(0));
+    expect(new SuiteTenantBudget().maxSpend()).toBeGreaterThan(usd(0));
+    expect(new SuiteExecBudget().maxSpend()).toBeGreaterThan(usd(0));
   });
 });

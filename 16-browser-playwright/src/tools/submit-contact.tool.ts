@@ -11,6 +11,8 @@ import { ContactDesk } from "../services/contact-desk.service.js";
   input: ContactRequestDto,
   output: ContactReceiptDto,
   timeout: seconds(60),
+  effect: "at-least-once",
+  reason: "idempotency is enforced inside ContactDesk.sendOnce under contact:<reference>",
   deps: [ContactDesk],
 })
 export class SubmitContact implements ToolHandler<ContactRequestDto, ContactReceiptDto> {

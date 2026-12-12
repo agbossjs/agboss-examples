@@ -12,7 +12,7 @@ import { CatalogMcpServer } from "../mcp/catalog.mcp-server.js";
   output: SkuDetailsDto,
   timeout: seconds(15),
   maxResultSize: kilobytes(32),
-  readOnly: true,
+  effect: "read-only",
   deps: [CatalogMcpServer, ExecutionContext],
 })
 export class SearchCatalogTool implements ToolHandler<SkuLookupInputDto, SkuDetailsDto> {

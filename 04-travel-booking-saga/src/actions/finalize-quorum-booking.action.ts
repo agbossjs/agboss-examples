@@ -8,6 +8,7 @@ import { TravelBookingRequestDto } from "../dto/travel-booking-request.dto.js";
 @Action({
   name: "finalize-quorum-booking-action",
   description: "Finalizes booking once 2-of-3 reviewer quorum is reached",
+  effect: "read-only",
   input: {
     request: TravelBookingRequestDto,
     flight: FlightReservationDto,

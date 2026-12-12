@@ -35,8 +35,13 @@ eval-report.html
 .idea/
 .vscode/
 
-# The skills live in .agents/skills/agboss; .claude/skills/agboss is a local link `agboss check` makes
+# The skills live in .agents/skills/agboss*; .claude/skills/agboss* are local links `agboss check` makes
 **/.claude/skills/agboss
+**/.claude/skills/agboss-*
+# what an interrupted skills sync leaves
+**/.agents/.agboss-skills-*
+# the code graph for coding agents: built by `graphify update .`
+**/graphify-out/
 
 # @playwright/mcp writes its snapshots to the working directory (16-browser-playwright)
 **/.playwright-mcp/

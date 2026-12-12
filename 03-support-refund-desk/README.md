@@ -19,7 +19,7 @@
    - Across a 5-turn conversation (`uncompactedTurns: 2`, `turnsBetweenCompactions: 2`), `PolicyAwareMemory` (`@Memory` with a `compact()` method) summarizes older turns while explicitly marking early v1.0 policy claims (`90 days / $2,000`) as superseded by active v2.0 policy (`30 days / $500`).
 4. **5-Layer Evaluation, Compact Git Baseline & Judge Calibration (`@EvalSuite`, `agboss eval`):**
    - `RefundDeskEvalSuite` (`src/eval-suites/refund-desk.eval-suite.ts`) defines the quality gate executed by `npx agboss eval run` in CI/CD before deployment (`trajectory → code judge → model judge` with `EvalCascade.StopAtFirstFailure`).
-   - Compact `eval/baseline/main-baseline.json` (`kind: "agboss.eval-baseline"`, `schemaVersion: 1`) stores only git-diff-friendly metrics (`caseId`, `caseHash`, `runs`, `passed`, `passAtK`, `passHatK`, `flaky`, `avgSpendUsd`, `verdictSummary`), while full per-run traces stay in `.agboss/eval/` (gitignored).
+   - Compact `eval/baseline/main-baseline.json` (`kind: "agboss.eval-baseline"`, `schemaVersion: 3`) stores timestamp-free `core` and `full` sections with surface hashes and per-case metrics (`caseId`, `caseHash`, `planned`, `executed`, `passed`, `passAtK`, `passHatK`, `flaky`, `avgSpendUsd`, `verdictSummary`), while full per-run traces stay in `.agboss/eval/` (gitignored).
    - `pass@k` vs `pass^k` (`isUnstable: true`) and baseline comparison (`CaseComparison.FlakyOnBaseline` quarantined vs `CaseComparison.Regressed`).
    - Judge calibration (`agboss eval calibrate`) computing pairwise Cohen's $\kappa$, confusion matrices, and rubric disagreements against `eval/human-labels/refund-desk-eval-suite.jsonl`.
 
@@ -70,6 +70,9 @@ APPROVAL_EXPIRES_IN=30s npm run demo:approval
 - `src/pii-policies/`, `src/guardrails/<name>/`, `src/interceptors/`, `src/memories/<name>/`, `src/agents/<name>/`, `src/judges/<name>/`.
 - `src/eval-suites/refund-desk.eval-suite.ts` & `eval/baseline/main-baseline.json` — Quality-gate suite and compact git-tracked baseline snapshot.
 - `tests/` — Mirrors `src/` 1-to-1:
+  - `tests/actions/settle-refund.action.test.ts`
+  - `tests/agents/support-agents.agent.test.ts`
+  - `tests/channels/approval-channels.test.ts`
   - `tests/guardrails/prompt-injection/prompt-injection.guardrail.test.ts`
   - `tests/interceptors/refund-policy.interceptor.test.ts`
   - `tests/judges/citation-code/citation-code.judge.test.ts`
@@ -89,21 +92,42 @@ APPROVAL_EXPIRES_IN=30s npm run demo:approval
 | **E: Approval Deadline & Escalation** (`scenarios/approval-escalation.ts`) | Nobody answers the on-call lead's approval of a $1,450 refund; later, nobody answers the head either | `timeout`, `.onError(StepError.PauseExpired, toExternalTask(…))`, `remindBefore`, `app.setPauseTimeout`, `PauseExpiryHandler`, `@ChannelListener` | The head is asked, approves, one refund is issued; the lead's late answer is `PauseError.Closed` (`expired`); the listener logged opened and closed for both pauses; with no answer at all the desk declines and issues nothing |
 | **F: Receipt Photo under PII Policy** (`tests/workflows/receipt-check/receipt-check.workflow.test.ts`, `tests/workflows/strict-receipt-check/strict-receipt-check.workflow.test.ts`) | Card number, email and an IBAN on a photo of a receipt; a redaction model that answers prose instead of regions | `ModelFiles.of({ views: [FileView.Redacted] })`, `PiiFileAction.RedactWithModel`, block rule refusing an image whole, `mockModel(FileRedactor)` | The reader's model gets one image part whose `sha256` differs from the original and no raw email; spend under `files:redactor`; an IBAN found throws `PiiError.Refused`, a prose answer `step.file-redaction-failed`, and under the desk's block rule the image is refused (`card-number`) with no model call |
 
-## 5. How to reproduce each case
+## 5. Signing & Judge-Gated Baseline Walkthrough (Day-0 `gates.yaml`)
+
+This example ships with a Day-0 `gates.yaml` (`signing: { mode: hardware }`) and **uninitialized** signing (`signers.jsonl` and `eval-suites/baselines/` are intentionally absent so clones run cleanly without hardware keys). Held-out judge fixtures live at `src/eval-suites/judges/grounded-answer-judge.fixtures.jsonl`.
+
+To initialize hardware-backed signing and record a signed suite baseline on your own fork:
+
+```bash
+# 1. Initialize your FIDO2/SSH signer registry (interactive hardware touch)
+npx agboss signers init
+
+# 2. Seed (if adding a new model judge), review, and sign surfaces + judge fixtures
+npx agboss eval seed-judge grounded-answer-judge
+npx agboss eval approve
+
+# 3. Run the suite and save the signed compact baseline under eval-suites/baselines/
+npx agboss eval run --suite refund-desk-eval-suite --mode stability --save-baseline
+```
+
+If you lose your hardware key or fork this project, re-anchor trust from a clean commit (or remove `signers.jsonl`, `eval-suites/approvals.jsonl`, and `eval-suites/baselines/` locally before re-running `npx agboss signers init`; see `npx agboss signers --help` / `signers reset` when resetting an initialized fork).
+
+## 6. How to reproduce each case
 
 ```bash
 # Run all automated Vitest proofs
 npm test
 
-# Run CLI evaluation & save compact baseline
-npx agboss eval run --suite refund-desk-eval-suite --runs 2 --save-baseline eval/baseline/main-baseline.json
+# Run CLI evaluation & save compact snapshot
+npx agboss eval run --suite refund-desk-eval-suite --runs 2 --mode stability --no-metamorphic --no-baseline --save-baseline eval/baseline/main-baseline.json
 
 # Run CLI calibration directly
 npx agboss eval calibrate --report eval/calibration/calibration-run.json --labels eval/human-labels/refund-desk-eval-suite.jsonl
 ```
 
-## The 0.1.1 shape of this example
+## The 0.1.2 shape of this example
 
+- Every tool, action, and stateful service declares its `effect` (`#1459`), every component is stateless (`#1460`), and every model call and action has explicit `maxTokens`, `maxStreamDuration`, and `timeout` bounds (`#1462`).
 - Prompts are `PromptSource`s (`prompt: "./x.prompt.md"` or `inline("…")`); every `@Workflow` has `historyTtl`; flows are
   `onStart(…).toAgent(…).toFinish(…)` with no `.returns(…)`, and `maxSteps` is `executionLimits.maxSteps`.
 - The model provider is explicit: `SupportOfflineModelProvider` (a transport over the offline script) is the application's
@@ -113,7 +137,7 @@ npx agboss eval calibrate --report eval/calibration/calibration-run.json --label
   its `@Channel({ target, ttl })` is the inbox transport; "nobody is left to escalate to" is the target's `onExpired`.
 - Receipts are `@File` fields read under `ReceiptFilePolicy`; the PII rules read `PiiKind.Email.tokenize()`,
   `PiiGroup.Contact.mask()`, `PiiKind.CardNumber.block()`.
-- Judges declare `output` and return `JudgeVerdict.failed(reason, { metrics })`; the eval suite lists `judges`, the trajectory
-  check comes from each case's `tools`; its baseline and calibration artifacts are schema 2 / 5 (regenerate with `agboss eval run`).
+- Judges declare `output` (`JudgeChatModel` for chat-based model judges) and return `JudgeVerdict.failed(reason, { metrics })`; the eval suite lists `judges`, the trajectory
+  check comes from each case's `tools`; its baseline and calibration artifacts are schema 3 / 6 (regenerate with `agboss eval run`).
 - The Langfuse scenario hands `LangfuseTracer.fromEnv()` (`@agboss/langfuse`, a devDependency) to `createApp({ tracerProvider })`.
 - `src/scripts/demo.ts` lives in `scripts/` so `agboss check` does not load it.

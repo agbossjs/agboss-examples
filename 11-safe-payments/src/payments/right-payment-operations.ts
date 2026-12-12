@@ -1,9 +1,8 @@
 import { Idempotency, Injectable, OutboundRecovery, Reconciliation } from "@agboss/core";
 import { hours, seconds } from "@agboss/core/units";
-import { OrderBookRepository } from "../repositories/order-book.repository.js";
 import { OrderBookService } from "../services/order-book.service.js";
-import { StubGatewayService } from "../services/stub-gateway.service.js";
-import { StubGatewayError, type StubGatewayClient } from "../stub/stub-gateway.client.js";
+import { StubGatewayLookupService, StubGatewayService, type StubGatewayLookupClient } from "../services/stub-gateway.service.js";
+import { StubGatewayError } from "../stub/stub-gateway.client.js";
 import type { StubCharge, StubEvent, StubMovement } from "../stub/stub-gateway.types.js";
 import {
   PaymentOperations,
@@ -49,21 +48,25 @@ export function orderStatusOf(charge: StubCharge): string {
  * status, never the event's payload.
  */
 /** What every `PaymentOperations` here is built from: a wrong version declares the same. */
-export const PAYMENT_OPERATIONS_DEPS = [Idempotency, StubGatewayService, OrderBookService, OrderBookRepository] as const;
+export const PAYMENT_OPERATIONS_DEPS = [Idempotency, StubGatewayService, OrderBookService, StubGatewayLookupService] as const;
 
-@Injectable({ deps: PAYMENT_OPERATIONS_DEPS })
+@Injectable({
+  effect: "writes-idempotent",
+  reason: "every gateway call runs inside Idempotency.sendOnce under a business key",
+  deps: PAYMENT_OPERATIONS_DEPS,
+})
 export class RightPaymentOperations extends PaymentOperations {
   constructor(
     protected readonly idempotency: Idempotency,
     protected readonly stubGatewayService: StubGatewayService,
     protected readonly orderBookService: OrderBookService,
-    protected readonly orderBookRepository: OrderBookRepository,
+    protected readonly stubGatewayLookup: StubGatewayLookupService,
   ) {
     super();
   }
 
   override async charge(order: ChargeOrder): Promise<StubCharge> {
-    const client = this.stubGatewayService.client();
+    const lookup = this.stubGatewayLookup.lookup();
     const { result } = await this.idempotency.sendOnce({
       name: "charge",
       // the order, not the step: a second tool call, a second execution, a new version — one charge
@@ -79,10 +82,11 @@ export class RightPaymentOperations extends PaymentOperations {
         paymentMethod: order.paymentMethod,
       },
       ...CALL_BOUNDS,
-      send: (call) => client.createCharge(call.request, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
+      send: (call) =>
+        this.stubGatewayService.client().createCharge(call.request, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
       // asked only when an earlier attempt's outcome is unknown: look it up by our reference, which does
       // not expire: its "not there" holds at any age (#795)
-      recovery: OutboundRecovery.permanentLookup((lookup) => chargeOf(client, order, lookup.signal)),
+      recovery: OutboundRecovery.permanentLookup((recovery) => chargeOf(lookup, order, recovery.signal)),
     });
     return result;
   }
@@ -90,15 +94,11 @@ export class RightPaymentOperations extends PaymentOperations {
   override async chargeWallet(charge: WalletCharge): Promise<StubCharge> {
     // the aggregate's invariant is the application's (PS9): the draw on the wallet's row, in a
     // `runOnce` transaction — its CHECK refuses a balance below zero, once per part
-    await this.orderBookService
-      .once("wallet-draw", { businessKey: `draw:${charge.orderId}`, fingerprint: charge }, () => ({
-        balanceCents: this.orderBookRepository.draw(charge.walletId, charge.amountCents),
-      }))
-      .catch((error: unknown) => {
-        if (error instanceof Error && /CHECK constraint failed/u.test(error.message))
-          throw new WalletInsufficientError(charge.walletId);
-        throw error;
-      });
+    await this.orderBookService.drawWallet(charge).catch((error: unknown) => {
+      if (error instanceof Error && /CHECK constraint failed/u.test(error.message))
+        throw new WalletInsufficientError(charge.walletId);
+      throw error;
+    });
     return this.charge({
       orderId: charge.orderId,
       amountCents: charge.amountCents,
@@ -108,7 +108,7 @@ export class RightPaymentOperations extends PaymentOperations {
   }
 
   override async confirm(order: ChargeOrder, chargeId: string): Promise<StubCharge> {
-    const client = this.stubGatewayService.client();
+    const lookup = this.stubGatewayLookup.lookup();
     const { result } = await this.idempotency.sendOnce({
       name: "confirm",
       key: `order:${order.orderId}`,
@@ -116,10 +116,11 @@ export class RightPaymentOperations extends PaymentOperations {
       operation: "confirm",
       request: { chargeId },
       ...CALL_BOUNDS,
-      send: (call) => client.confirm(chargeId, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
+      send: (call) =>
+        this.stubGatewayService.client().confirm(chargeId, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
       // the charge's own status: a lookup (#795)
-      recovery: OutboundRecovery.permanentLookup(async (lookup) => {
-        const charge = await client.getCharge(chargeId, { signal: lookup.signal });
+      recovery: OutboundRecovery.permanentLookup(async (recovery) => {
+        const charge = await lookup.getCharge(chargeId, { signal: recovery.signal });
         return charge.status === "requires_action" ? Reconciliation.notExecuted() : Reconciliation.completed(charge);
       }),
     });
@@ -127,7 +128,6 @@ export class RightPaymentOperations extends PaymentOperations {
   }
 
   override async capture(capture: PartialCapture): Promise<StubMovement> {
-    const client = this.stubGatewayService.client();
     const { result } = await this.idempotency.sendOnce({
       name: "capture",
       // one key per shipment: a second execution capturing shipment 2 gets the first capture (PS18)
@@ -137,7 +137,9 @@ export class RightPaymentOperations extends PaymentOperations {
       request: { chargeId: capture.chargeId, amountCents: capture.amountCents },
       ...CALL_BOUNDS,
       send: (call) =>
-        client.capture(capture.chargeId, capture.amountCents, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
+        this.stubGatewayService
+          .client()
+          .capture(capture.chargeId, capture.amountCents, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
       // never asked: the recovery answers unknown (#795)
       recovery: OutboundRecovery.permanentLookup<StubMovement>(() =>
         Reconciliation.unknown("a capture has no lookup by shipment: check the charge"),
@@ -155,7 +157,7 @@ export class RightPaymentOperations extends PaymentOperations {
   }
 
   override async refund(refund: PaymentRefund): Promise<StubMovement> {
-    const client = this.stubGatewayService.client();
+    const lookup = this.stubGatewayLookup.lookup();
     const { result } = await this.idempotency.sendOnce({
       name: "refund",
       // one key for every path that refunds this payment: the undo, an operator, the customer (PS19)
@@ -165,10 +167,12 @@ export class RightPaymentOperations extends PaymentOperations {
       request: { chargeId: refund.chargeId, amountCents: refund.amountCents },
       ...CALL_BOUNDS,
       send: (call) =>
-        client.refund(refund.chargeId, refund.amountCents, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
+        this.stubGatewayService
+          .client()
+          .refund(refund.chargeId, refund.amountCents, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
       // the charge's refunds: its record, not the key (#795)
-      recovery: OutboundRecovery.permanentLookup(async (lookup) => {
-        const refunds = await client.refundsOf(refund.chargeId, { signal: lookup.signal });
+      recovery: OutboundRecovery.permanentLookup(async (recovery) => {
+        const refunds = await lookup.refundsOf(refund.chargeId, { signal: recovery.signal });
         const found = refunds[refund.refundNumber - 1];
         return found === undefined ? Reconciliation.notExecuted() : Reconciliation.completed(found);
       }),
@@ -177,10 +181,10 @@ export class RightPaymentOperations extends PaymentOperations {
   }
 
   override async applyEvent(event: StubEvent): Promise<AppliedEvent> {
-    const client = this.stubGatewayService.client();
+    const lookup = this.stubGatewayLookup.lookup();
     if (event.type === "charge.authorized") {
       // the event is a hint: read the authorization, capture its first shipment under its own key
-      const charge = await client.getCharge(event.chargeId);
+      const charge = await lookup.getCharge(event.chargeId);
       await this.capture({
         chargeId: charge.chargeId,
         shipment: 1,
@@ -189,7 +193,7 @@ export class RightPaymentOperations extends PaymentOperations {
     }
     // never the event's payload: the charge's status now, so a late or reordered event cannot
     // move the order back (PS16)
-    const current = await client.getCharge(event.chargeId);
+    const current = await lookup.getCharge(event.chargeId);
     return {
       orderId: current.reference,
       status: orderStatusOf(current),
@@ -199,7 +203,7 @@ export class RightPaymentOperations extends PaymentOperations {
 
   /** One key for an authorization's outcome: a void and a capture of it are one disposition (PS20). */
   private async dispose(chargeId: string, action: "capture" | "void", amountCents: number): Promise<StubMovement> {
-    const client = this.stubGatewayService.client();
+    const lookup = this.stubGatewayLookup.lookup();
     const { result } = await this.idempotency.sendOnce({
       name: "disposition",
       key: `disposition:${chargeId}`,
@@ -208,13 +212,15 @@ export class RightPaymentOperations extends PaymentOperations {
       // the action is in the request, so in the fingerprint: the other action is a conflict
       request: { chargeId, action, amountCents },
       ...CALL_BOUNDS,
-      send: (call) =>
-        action === "capture"
+      send: (call) => {
+        const client = this.stubGatewayService.client();
+        return action === "capture"
           ? client.capture(chargeId, amountCents, { idempotencyKey: call.idempotencyKey, signal: call.signal })
-          : client.void(chargeId, { idempotencyKey: call.idempotencyKey, signal: call.signal }),
+          : client.void(chargeId, { idempotencyKey: call.idempotencyKey, signal: call.signal });
+      },
       // the charge's own status: a lookup (#795)
-      recovery: OutboundRecovery.permanentLookup<StubMovement>(async (lookup) => {
-        const charge = await client.getCharge(chargeId, { signal: lookup.signal });
+      recovery: OutboundRecovery.permanentLookup<StubMovement>(async (recovery) => {
+        const charge = await lookup.getCharge(chargeId, { signal: recovery.signal });
         const done = action === "void" ? charge.status === "voided" : charge.capturedCents >= amountCents;
         return done
           ? Reconciliation.completed({ id: `${action}-of-${chargeId}`, chargeId, amountCents, status: "succeeded" as const })
@@ -230,7 +236,7 @@ export class RightPaymentOperations extends PaymentOperations {
  * (`notExecuted()`: send it again, under the same key), or `unknown` when the gateway has no lookup —
  * a person decides (PS5, PS6).
  */
-async function chargeOf(client: StubGatewayClient, order: ChargeOrder, signal: AbortSignal): Promise<Reconciliation<StubCharge>> {
+async function chargeOf(client: StubGatewayLookupClient, order: ChargeOrder, signal: AbortSignal): Promise<Reconciliation<StubCharge>> {
   let found: readonly StubCharge[];
   try {
     found = await client.findByReference(order.orderId, { signal });

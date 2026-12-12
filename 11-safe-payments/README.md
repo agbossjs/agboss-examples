@@ -208,12 +208,22 @@ npm ci
 npm run demo                 # every scenario, wrong and right, then one table from the stub's records (.artifacts/report.json)
 npm run demo -- --processes  # also PS2 and PS5 on two real processes, SIGKILLed (about a minute each)
 npm test                     # every row, the bites, the stub's own behaviour, "check your own gateway call", the real processes
-npm run check                # agboss check + tsc + eslint
+npm run check                # agboss check + agboss gate check --cassettes + tsc + eslint
 npm run check:yours          # every scenario's right-version assertion with src/your-step/your-payment-operations.ts
 ```
 
 All offline and $0: no key, no network beyond `127.0.0.1`, no real gateway. `npm run demo` exits
 1 when a row is not as expected.
+
+### Day-0 Hardware-Key Signing (`gates.yaml`)
+
+`gates.yaml` configures `signing: { mode: hardware }` and remains dormant while `signers.jsonl` is absent, so `agboss gate check pull-request --cassettes` runs out of the box after clone. When ready to turn on hardware-key baseline signing:
+
+```bash
+npx agboss signers init      # Enroll your YubiKey / Secure Enclave / TPM signer into signers.jsonl
+# Before signers.jsonl is pushed, you can discard a local enrollment with:
+rm -f signers.jsonl          # (or `npx agboss signers reset` once available)
+```
 
 ## 4. Check your own gateway call
 

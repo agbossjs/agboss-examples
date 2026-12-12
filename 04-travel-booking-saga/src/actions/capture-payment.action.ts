@@ -10,6 +10,8 @@ import { RefundPaymentCompensationAction } from "./refund-payment-compensation.a
   name: "capture-payment-action",
   description:
     "Authorizes and captures payment for the reserved flight and hotel",
+  effect: "at-least-once",
+  reason: "payment ledger deduplicates captures by step.idempotencyKey",
   input: {
     request: TravelBookingRequestDto,
     flight: FlightReservationDto,

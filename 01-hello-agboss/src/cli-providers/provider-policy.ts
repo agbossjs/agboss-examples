@@ -8,8 +8,9 @@ import { minutes, seconds } from "@agboss/core/units";
  */
 export const CLI_PROVIDER_POLICY = {
   timeout: minutes(3),
+  maxStreamDuration: minutes(5),
   cost: ModelCost.fromResponse(),
-  reasoning: Reasoning.modelDecides(),
+  reasoning: Reasoning.off(),
   promptCaching: PromptCaching.off(),
   retryPolicy: RetryPolicy.exponential({
     maxAttempts: 2,

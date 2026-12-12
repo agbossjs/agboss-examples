@@ -1,6 +1,6 @@
 import { Action, type ActionHandler, Application, Budget, BudgetPeriod, BudgetScope, type BudgetHandler, DecidedBy, type InputOf, type OutputOf, type Route, Router, type RouterHandler, Workflow, WorkflowFinish, WorkflowStart, route, onStart, onAction, toAction, Ttl } from "@agboss/core";
 import { Integer, Text } from "@agboss/core/dto";
-import { usd, type Usd } from "@agboss/core/units";
+import { seconds, usd, type Usd } from "@agboss/core/units";
 
 export class OrderDraftDto {
   @Text({ prompt: "Order identifier" })
@@ -40,6 +40,8 @@ export class FinalReceiptDto {
 @Action({
   name: "calculate-initial-shipping-broken-action",
   description: "Calculates shipping quote from the current OrderDraftDto",
+  effect: "read-only",
+  timeout: seconds(5),
   input: { draft: OrderDraftDto },
   output: ShippingQuoteDto,
 })
@@ -60,6 +62,8 @@ export class CalculateInitialShippingAction
 @Action({
   name: "mutate-destination-broken-action",
   description: "Produces a new OrderDraftDto with updated destinationCountry, outdating ShippingQuoteDto",
+  effect: "read-only",
+  timeout: seconds(5),
   input: { draft: OrderDraftDto },
   output: OrderDraftDto,
 })
@@ -77,6 +81,8 @@ export class MutateDestinationAction implements ActionHandler<MutateDestinationA
 @Action({
   name: "compute-tax-broken-action",
   description: "Computes destination tax from OrderDraftDto",
+  effect: "read-only",
+  timeout: seconds(5),
   input: { draft: OrderDraftDto },
   output: TaxSummaryDto,
 })
@@ -92,6 +98,8 @@ export class ComputeTaxAction implements ActionHandler<ComputeTaxAction> {
 @Action({
   name: "build-receipt-broken-action",
   description: "Builds final receipt reading OrderDraftDto, ShippingQuoteDto, and TaxSummaryDto",
+  effect: "read-only",
+  timeout: seconds(5),
   input: {
     draft: OrderDraftDto,
     shipping: ShippingQuoteDto,
@@ -198,5 +206,6 @@ export class Case02BrokenExecBudget implements BudgetHandler {
   version: "0.1.0",
   workflows: [OutdatedDataBrokenWorkflow],
   budgets: [Case02BrokenAppBudget, Case02BrokenTenantBudget, Case02BrokenExecBudget],
+  defaults: { actions: { timeout: seconds(5) } },
 })
 export class OutdatedDataBrokenApplication {}

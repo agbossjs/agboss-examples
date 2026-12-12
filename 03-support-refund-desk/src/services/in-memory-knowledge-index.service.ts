@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { Injectable } from "@agboss/core";
 
@@ -9,14 +10,24 @@ const OLD_POLICY_MD = readFileSync(join(FIXTURES_DIR, "refund-policy-old.md"), "
 
 export type PolicyVersion = "current" | "old";
 
-let activePolicyVersion: PolicyVersion = "current";
+const policyStateDb = new DatabaseSync(":memory:");
+policyStateDb.exec(`
+  CREATE TABLE IF NOT EXISTS active_policy (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    version TEXT NOT NULL
+  );
+  INSERT OR IGNORE INTO active_policy (id, version) VALUES (1, 'current');
+`);
 
 export function setActivePolicyVersion(version: PolicyVersion): void {
-  activePolicyVersion = version;
+  policyStateDb.prepare("UPDATE active_policy SET version = ? WHERE id = 1").run(version);
 }
 
 export function getActivePolicyVersion(): PolicyVersion {
-  return activePolicyVersion;
+  const row = policyStateDb.prepare("SELECT version FROM active_policy WHERE id = 1").get() as
+    | { version: PolicyVersion }
+    | undefined;
+  return row?.version ?? "current";
 }
 
 export interface IndexedPolicyChunk {
@@ -44,6 +55,29 @@ function tokenize(text: string): string[] {
     .filter((token) => token.length >= 2);
 }
 
+function hydrateChunk(
+  policyId: string,
+  title: string,
+  text: string,
+  source: string,
+  version: PolicyVersion,
+): IndexedPolicyChunk {
+  const tokens = tokenize(text);
+  const tf = new Map<string, number>();
+  for (const token of tokens) {
+    tf.set(token, (tf.get(token) ?? 0) + 1);
+  }
+  return {
+    policyId,
+    title,
+    text,
+    source,
+    version,
+    termFrequencies: tf,
+    length: Math.max(tokens.length, 1),
+  };
+}
+
 function parseMarkdownSections(
   markdown: string,
   sourceFile: string,
@@ -60,26 +94,9 @@ function parseMarkdownSections(
     const bracketMatch = /\[([a-z0-9-]+)\]/iu.exec(headerLine);
     const policyId = bracketMatch?.[1] ?? `section-${String(idx + 1)}`;
     const title = headerLine.replace(/^##\s*\d*\.?\s*/u, "").trim();
-    const tokens = tokenize(section);
-    const tf = new Map<string, number>();
-    for (const token of tokens) {
-      tf.set(token, (tf.get(token) ?? 0) + 1);
-    }
-
-    return {
-      policyId,
-      title,
-      text: section,
-      source: `${sourceFile}#${policyId}`,
-      version,
-      termFrequencies: tf,
-      length: Math.max(tokens.length, 1),
-    };
+    return hydrateChunk(policyId, title, section, `${sourceFile}#${policyId}`, version);
   });
 }
-
-/** One tenant's policies: the active and the superseded version. */
-type TenantPolicies = Readonly<Record<PolicyVersion, readonly IndexedPolicyChunk[]>>;
 
 /** The tenant whose refund policy the fixtures are (the demo's, the scenarios' and the evals'). */
 export const POLICY_TENANT = "acme";
@@ -90,45 +107,53 @@ export interface PolicyDocument {
   readonly text: string;
 }
 
-function chunkOf(document: PolicyDocument, version: PolicyVersion): IndexedPolicyChunk {
-  const tokens = tokenize(document.text);
-  const tf = new Map<string, number>();
-  for (const token of tokens) tf.set(token, (tf.get(token) ?? 0) + 1);
-  return {
-    policyId: document.source,
-    title: document.source,
-    text: document.text,
-    source: document.source,
-    version,
-    termFrequencies: tf,
-    length: Math.max(tokens.length, 1),
-  };
-}
-
 /**
- * In-memory knowledge index implementing BM25 / TF-IDF token ranking, **per tenant**
- * (agbossjs/agboss#700, #796): each tenant's corpus is its own, keyed by its id as given, and a
- * search reads the asking tenant's only — a tenant without one gets nothing. `acme` starts with the
- * active and superseded refund policy markdown fixtures.
+ * SQLite-backed BM25 / TF-IDF knowledge index, **per tenant** (agbossjs/agboss#700, #796):
+ * each tenant's corpus is stored in SQLite keyed by tenantId and version, with zero mutable
+ * in-process collection fields.
  */
-@Injectable()
+@Injectable({ effect: "reads" })
 export class InMemoryKnowledgeIndexService {
-  private readonly tenants = new Map<string, TenantPolicies>([
-    [
-      POLICY_TENANT,
-      {
-        current: parseMarkdownSections(CURRENT_POLICY_MD, "refund-policy-current.md", "current"),
-        old: parseMarkdownSections(OLD_POLICY_MD, "refund-policy-old.md", "old"),
+  readonly #db = new DatabaseSync(":memory:");
+
+  constructor() {
+    this.#db.exec(`
+      CREATE TABLE tenant_chunks (
+        tenant_id TEXT NOT NULL,
+        version TEXT NOT NULL,
+        ord INTEGER NOT NULL,
+        policy_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        text TEXT NOT NULL,
+        source TEXT NOT NULL
+      );
+    `);
+    const insert = this.#db.prepare(
+      `INSERT INTO tenant_chunks (tenant_id, version, ord, policy_id, title, text, source)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    );
+    parseMarkdownSections(CURRENT_POLICY_MD, "refund-policy-current.md", "current").forEach(
+      (chunk, ord) => {
+        insert.run(POLICY_TENANT, "current", ord, chunk.policyId, chunk.title, chunk.text, chunk.source);
       },
-    ],
-  ]);
+    );
+    parseMarkdownSections(OLD_POLICY_MD, "refund-policy-old.md", "old").forEach((chunk, ord) => {
+      insert.run(POLICY_TENANT, "old", ord, chunk.policyId, chunk.title, chunk.text, chunk.source);
+    });
+  }
 
   /** Makes `documents` the whole knowledge base of `tenantId` (both versions), replacing its old one. */
   replaceDocuments(tenantId: string, documents: readonly PolicyDocument[]): void {
-    this.tenants.set(tenantId, {
-      current: documents.map((document) => chunkOf(document, "current")),
-      old: documents.map((document) => chunkOf(document, "old")),
-    });
+    this.#db.prepare("DELETE FROM tenant_chunks WHERE tenant_id = ?").run(tenantId);
+    const insert = this.#db.prepare(
+      `INSERT INTO tenant_chunks (tenant_id, version, ord, policy_id, title, text, source)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    );
+    for (const version of ["current", "old"] as const) {
+      documents.forEach((doc, ord) => {
+        insert.run(tenantId, version, ord, doc.source, doc.source, doc.text, doc.source);
+      });
+    }
   }
 
   search(
@@ -139,8 +164,23 @@ export class InMemoryKnowledgeIndexService {
       readonly version?: PolicyVersion;
     },
   ): readonly ScoredPolicyChunk[] {
-    const version = options.version ?? activePolicyVersion;
-    const corpus = this.tenants.get(options.tenantId)?.[version] ?? [];
+    const version = options.version ?? getActivePolicyVersion();
+    const rows = this.#db
+      .prepare(
+        `SELECT policy_id, title, text, source
+         FROM tenant_chunks
+         WHERE tenant_id = ? AND version = ?
+         ORDER BY ord ASC`,
+      )
+      .all(options.tenantId, version) as {
+      policy_id: string;
+      title: string;
+      text: string;
+      source: string;
+    }[];
+    const corpus = rows.map((row) =>
+      hydrateChunk(row.policy_id, row.title, row.text, row.source, version),
+    );
     const queryTokens = [...new Set(tokenize(query))];
 
     if (queryTokens.length === 0) {

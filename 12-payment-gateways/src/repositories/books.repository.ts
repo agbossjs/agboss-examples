@@ -6,7 +6,7 @@ import { SqliteConnection } from "@agboss/core/stores";
 const SCHEMA: string = readFileSync(new URL("../sql/books.sql", import.meta.url), "utf8");
 
 /** The gateway events the shop applied, in the application's SQLite file. */
-@Injectable({ deps: [SqliteConnection] })
+@Injectable({ effect: "writes-db", deps: [SqliteConnection] })
 export class BooksRepository {
   constructor(private readonly sqliteConnection: SqliteConnection) {
     sqliteConnection.ensureSchema("payment-gateways-books-v2", SCHEMA);
@@ -29,14 +29,6 @@ export class BooksRepository {
       .prepare("INSERT OR IGNORE INTO order_payments (tenant_id, payment_id, order_id) VALUES (?, ?, ?)")
       .run(payment.tenantId, payment.paymentId, payment.orderId);
     return { orderId: payment.orderId };
-  }
-
-  /** Whether a gateway payment is this tenant's order's, by the shop's own books. */
-  isOrdersPayment(paymentId: string, orderId: string, tenantId: string): boolean {
-    const row = this.sqliteConnection.database
-      .prepare("SELECT order_id AS orderId FROM order_payments WHERE tenant_id = ? AND payment_id = ?")
-      .get(tenantId, paymentId);
-    return row?.["orderId"] === orderId;
   }
 
   /** How many events of a tenant's order were applied. */

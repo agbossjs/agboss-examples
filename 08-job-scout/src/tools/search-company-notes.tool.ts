@@ -8,7 +8,7 @@ import { CompanyNotes } from "../rag/company-notes.rag.js";
   description: "Searches the user's notes about companies: stack, culture, what people say",
   input: RagQueryDto,
   output: RagSearchResultsDto,
-  readOnly: true,
+  effect: "read-only",
   deps: [CompanyNotes],
 })
 export class SearchCompanyNotes {

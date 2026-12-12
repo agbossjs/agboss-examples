@@ -7,6 +7,7 @@ import { HighValueHoldOutputDto } from "../dto/high-value-hold-output.dto.js";
   name: "request-manager-approval-tool",
   description:
     "Requests human manager approval before locking a high-value travel hold",
+  effect: "read-only",
   approval: BookingApprovalToolApproval,
   input: HighValueHoldInputDto,
   output: HighValueHoldOutputDto,

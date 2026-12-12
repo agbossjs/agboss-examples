@@ -6,6 +6,7 @@ import { JobDto } from "../dto/job.dto.js";
 @Action({
   name: "mark-job-failed-action",
   description: "Records which job failed",
+  effect: "read-only",
   input: { job: JobDto },
   output: JobFailedDto,
 })

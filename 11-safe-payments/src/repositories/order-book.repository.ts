@@ -28,7 +28,7 @@ export interface OrderChange {
   readonly heldDeltaCents: number;
 }
 
-function rowOf(row: Record<string, unknown> | undefined): OrderRow | undefined {
+export function rowOf(row: Record<string, unknown> | undefined): OrderRow | undefined {
   if (row === undefined) return undefined;
   const { tenantId, orderId, status, chargeId, heldCents } = row;
   if (typeof tenantId !== "string" || typeof orderId !== "string" || typeof status !== "string" || typeof heldCents !== "number")
@@ -36,7 +36,7 @@ function rowOf(row: Record<string, unknown> | undefined): OrderRow | undefined {
   return { tenantId, orderId, status, chargeId: typeof chargeId === "string" ? chargeId : null, heldCents };
 }
 
-const ORDER_COLUMNS =
+export const ORDER_COLUMNS =
   "tenant_id AS tenantId, order_id AS orderId, status, charge_id AS chargeId, held_cents AS heldCents";
 
 /**
@@ -46,7 +46,7 @@ const ORDER_COLUMNS =
  * holder that lost its lease writes nothing. Every row is a tenant's: the tenant is
  * given explicitly, part of the key, never defaulted.
  */
-@Injectable({ deps: [SqliteConnection] })
+@Injectable({ effect: "writes-db", deps: [SqliteConnection] })
 export class OrderBookRepository {
   constructor(private readonly sqliteConnection: SqliteConnection) {
     sqliteConnection.ensureSchema("safe-payments-orders-v2", SCHEMA);
@@ -88,11 +88,6 @@ export class OrderBookRepository {
       .prepare("UPDATE orders SET status = ?, held_cents = ? WHERE tenant_id = ? AND order_id = ?")
       .run(status, heldCents, tenantId, orderId);
     return this.orderIn(transaction, tenantId, orderId);
-  }
-
-  /** Whether `chargeId` is the charge the shop booked for this tenant's order (a row with that tenant only). */
-  isOrdersCharge(tenantId: string, orderId: string, chargeId: string): boolean {
-    return this.order(tenantId, orderId)?.chargeId === chargeId;
   }
 
   /** Draws on a wallet: the row's own constraint refuses a balance below zero (PS9). */

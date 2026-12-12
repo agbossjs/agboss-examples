@@ -6,6 +6,7 @@ import { agbossVitest } from "@agboss/core/testing/vitest";
 export default defineConfig({
   test: agbossVitest({
     include: ["tests/**/*.test.ts"],
+    env: { AGBOSS_IDEMPOTENCY_SECRET: "path-scope-proof-offline-idempotency-secret" },
     testTimeout: 120_000,
   }),
 });

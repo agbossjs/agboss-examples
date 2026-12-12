@@ -10,7 +10,7 @@ export interface CatalogApiKeyGrant {
 const catalogKeysEnv = defineEnv({ reader: secret("CATALOG_READER_API_KEY") });
 
 /** The host's own key store (a database, a KMS, …): the example's holds one read-only client. */
-@Injectable({ deps: [catalogKeysEnv] })
+@Injectable({ deps: [catalogKeysEnv], effect: "reads" })
 export class CatalogApiKeyDirectory {
   constructor(private readonly keys: InferEnv<typeof catalogKeysEnv>) {}
 

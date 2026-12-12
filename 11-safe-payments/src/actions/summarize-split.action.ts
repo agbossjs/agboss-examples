@@ -6,6 +6,7 @@ import { SplitSummaryDto } from "../dto/split-summary.dto.js";
 @Action({
   name: "summarize-split-action",
   description: "Adds up the charged parts of a split order",
+  effect: "read-only",
   input: { payments: listOf(PaymentDto) },
   output: SplitSummaryDto,
 })

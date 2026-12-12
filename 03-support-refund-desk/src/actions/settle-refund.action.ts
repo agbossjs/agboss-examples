@@ -1,9 +1,11 @@
 import { Action, ExecutionContext, type ActionHandler, type InputOf, type OutputOf } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { RefundRefusedError } from "../errors/refund-refused.error.js";
 import { RefundApprovalAskDto } from "../dto/refund-approval-ask.dto.js";
 import { RefundApprovalDecisionDto } from "../dto/refund-approval-decision.dto.js";
 import { RefundApprovalOutcomeDto } from "../dto/refund-approval-outcome.dto.js";
 import { OrderBookService } from "../services/order-book.service.js";
+import { RefundLedgerService } from "../services/refund-ledger.service.js";
 
 /**
  * Issues the refund when the decision approves it, once per step (the step's idempotency key). The
@@ -13,6 +15,7 @@ import { OrderBookService } from "../services/order-book.service.js";
  */
 function settle(
   orderBook: OrderBookService,
+  refundLedger: RefundLedgerService,
   context: ExecutionContext,
   ask: RefundApprovalAskDto,
   decision: RefundApprovalDecisionDto,
@@ -34,7 +37,7 @@ function settle(
   if (ask.amountUsd > order.amountUsd) {
     throw new RefundRefusedError("amount-over-order", ask.orderId);
   }
-  const receipt = orderBook.issueRefund(
+  const receipt = refundLedger.issueRefund(
     order,
     order.customerEmail,
     ask.amountUsd,
@@ -46,19 +49,23 @@ function settle(
 @Action({
   name: "settle-refund-action",
   description: "Issues the refund the first approver approved, or declines it",
+  effect: "at-least-once",
+  reason: "the billing gateway deduplicates refunds by step.idempotencyKey",
+  timeout: seconds(10),
   input: { ask: RefundApprovalAskDto, decision: RefundApprovalDecisionDto },
   output: RefundApprovalOutcomeDto,
-  deps: [ExecutionContext, OrderBookService],
+  deps: [ExecutionContext, OrderBookService, RefundLedgerService],
 })
 export class SettleRefundAction implements ActionHandler<SettleRefundAction> {
   constructor(
     private readonly executionContext: ExecutionContext,
     private readonly orderBook: OrderBookService,
+    private readonly refundLedger: RefundLedgerService,
   ) {}
 
   execute({ ask, decision }: InputOf<SettleRefundAction>): Promise<OutputOf<SettleRefundAction>> {
     return Promise.resolve(
-      settle(this.orderBook, this.executionContext, ask, decision, "approver"),
+      settle(this.orderBook, this.refundLedger, this.executionContext, ask, decision, "approver"),
     );
   }
 }
@@ -66,14 +73,18 @@ export class SettleRefundAction implements ActionHandler<SettleRefundAction> {
 @Action({
   name: "settle-escalated-refund-action",
   description: "Issues the refund the senior approver approved, or declines it",
+  effect: "at-least-once",
+  reason: "the billing gateway deduplicates refunds by step.idempotencyKey",
+  timeout: seconds(10),
   input: { ask: RefundApprovalAskDto, decision: RefundApprovalDecisionDto },
   output: RefundApprovalOutcomeDto,
-  deps: [ExecutionContext, OrderBookService],
+  deps: [ExecutionContext, OrderBookService, RefundLedgerService],
 })
 export class SettleEscalatedRefundAction implements ActionHandler<SettleEscalatedRefundAction> {
   constructor(
     private readonly executionContext: ExecutionContext,
     private readonly orderBook: OrderBookService,
+    private readonly refundLedger: RefundLedgerService,
   ) {}
 
   execute({
@@ -83,6 +94,7 @@ export class SettleEscalatedRefundAction implements ActionHandler<SettleEscalate
     return Promise.resolve(
       settle(
         this.orderBook,
+        this.refundLedger,
         this.executionContext,
         ask,
         decision,

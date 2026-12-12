@@ -17,7 +17,7 @@ import "./offline-keys.js";
  * folder (`JOB_SCOUT_DIR`), never to `~/job-scout`. Prints the ranked jobs, the shortlist and the
  * cost report; offline it also checks them and exits non-zero on any difference.
  */
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,7 +62,14 @@ async function main(): Promise<void> {
   const isLive = isLiveDemoRequested();
   const apiKey = isLive ? requireLiveApiKey() : "offline-demo-openrouter-api-key";
   // the shortlist folder is read when the application's modules load: set it before importing them
-  process.env.JOB_SCOUT_DIR ??= mkdtempSync(join(tmpdir(), "job-scout-demo-"));
+  if (process.env.JOB_SCOUT_DIR === undefined) {
+    const folder = mkdtempSync(join(tmpdir(), "job-scout-demo-"));
+    process.env.JOB_SCOUT_DIR = folder;
+    // the demo's own folder goes with it, whatever ends the run
+    process.once("exit", () => {
+      rmSync(folder, { recursive: true, force: true });
+    });
+  }
 
   const openRouter = createOfflineOpenRouter();
   const restoreFetch = isLive ? (): void => undefined : installOfflineNetworkGuard();

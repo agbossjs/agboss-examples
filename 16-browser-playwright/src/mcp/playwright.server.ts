@@ -25,6 +25,12 @@ const LAUNCHER = fileURLToPath(new URL("../scripts/guarded-playwright.server.ts"
   args: ["--import", "tsx", LAUNCHER],
   // the child reads the variable Way A reads: the allowed origins (the list of `parseAllowlist`)
   env: { BROWSER_ALLOWED_ORIGINS: siteEnv.allowedOrigins },
+  effect: "writes-external",
+  toolEffects: {
+    browser_navigate: "reads",
+    browser_snapshot: "reads",
+    browser_evaluate: "writes-external",
+  },
   tools,
 })
 export class PlaywrightServer extends McpServerClient<typeof tools> {}

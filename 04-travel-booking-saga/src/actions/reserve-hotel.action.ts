@@ -8,6 +8,8 @@ import { CancelHotelCompensationAction } from "./cancel-hotel-compensation.actio
 @Action({
   name: "reserve-hotel-action",
   description: "Reserves a room with the external hotel service",
+  effect: "at-least-once",
+  reason: "hotel ledger deduplicates reservations by step.idempotencyKey",
   input: {
     request: TravelBookingRequestDto,
     flight: FlightReservationDto,

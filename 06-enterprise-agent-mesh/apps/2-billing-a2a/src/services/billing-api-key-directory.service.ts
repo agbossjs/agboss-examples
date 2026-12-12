@@ -13,7 +13,7 @@ const billingKeysEnv = defineEnv({
 });
 
 /** The host's own key store (a database, a KMS, …): the example's holds two keys of the tenant acme. */
-@Injectable({ deps: [billingKeysEnv] })
+@Injectable({ deps: [billingKeysEnv], effect: "reads" })
 export class BillingApiKeyDirectory {
   constructor(private readonly keys: InferEnv<typeof billingKeysEnv>) {}
 

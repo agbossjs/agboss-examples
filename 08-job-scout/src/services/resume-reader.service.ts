@@ -10,7 +10,7 @@ const extractPdf: PdfExtractor = async (bytes) => {
 };
 
 /** Reads a resume from disk: PDF, Markdown or plain text; a slightly mangled path resolves in its folder. */
-@Injectable()
+@Injectable({ effect: "reads" })
 export class ResumeReader {
   constructor(private readonly pdf: PdfExtractor = extractPdf) {}
 

@@ -51,21 +51,27 @@ describe("SupportRefundWorkflow — End-to-End Scenarios (PII, Langfuse OTel, Gu
     ) as {
       kind: string;
       schemaVersion: number;
-      cases: readonly {
-        caseId: string;
-        caseHash: string;
-        runs: number;
-        passed: number;
-        passAtK: boolean;
-        passHatK: boolean;
-        flaky: boolean;
-        avgSpendUsd: number;
-        verdictSummary: string;
-      }[];
+      sections: {
+        core: {
+          cases: readonly {
+            caseId: string;
+            caseHash: string;
+            planned: number;
+            executed: number;
+            passed: number;
+            failed: number;
+            passAtK: boolean | "unknown";
+            passHatK: boolean | "unknown";
+            flaky: boolean;
+            avgSpendUsd: number;
+            verdictSummary: string;
+          }[];
+        };
+      };
     };
     expect(baselineRaw.kind).toBe("agboss.eval-baseline");
-    expect(baselineRaw.schemaVersion).toBe(2);
-    expect(baselineRaw.cases).toHaveLength(3);
+    expect(baselineRaw.schemaVersion).toBe(3);
+    expect(baselineRaw.sections.core.cases).toHaveLength(3);
 
     const res = await runEvalScenario();
 
@@ -107,5 +113,7 @@ describe("SupportRefundWorkflow — End-to-End Scenarios (PII, Langfuse OTel, Gu
     expect(res.htmlReport.containsSuiteTitle).toBe(true);
     expect(res.htmlReport.containsMaskedEmailToken).toBe(true);
     expect(res.htmlReport.rawEmailLeakedInHtml).toBe(false);
-  }, 30_000);
+  // Seven sequential `agboss eval` / `generate` child processes (each boots the CLI and runs the offline suite):
+  // ~25 s on both the 0.1.1-era and the 0.1.2 core when the machine is loaded, so 30 s left no headroom.
+  }, 120_000);
 });

@@ -1,3 +1,4 @@
+import { DatabaseSync } from "node:sqlite";
 import { Injectable, type InferEnv } from "@agboss/core";
 import { z } from "zod";
 import { JOB_SEARCH, type JobSearch } from "../config/search.js";
@@ -60,16 +61,19 @@ export async function probeBoard(
   }
 }
 
-/** Public Greenhouse boards over HTTP (no key); board responses are cached per instance. */
-@Injectable({ deps: [JOB_SEARCH, jobScoutEnv] })
+/** Public Greenhouse boards over HTTP (no key); board responses are cached in SQLite. */
+@Injectable({ effect: "writes-db", deps: [JOB_SEARCH, jobScoutEnv] })
 export class GreenhouseBoards {
-  readonly #cache = new Map<string, Promise<BoardJob[]>>();
-
   constructor(
     private readonly search: JobSearch,
     private readonly settings: InferEnv<typeof jobScoutEnv>,
     private readonly fetchJson: FetchJson = fetchJsonOverHttp,
-  ) {}
+    private readonly cacheDb: DatabaseSync = new DatabaseSync(":memory:"),
+  ) {
+    this.cacheDb.exec(
+      "CREATE TABLE IF NOT EXISTS greenhouse_board_cache (board TEXT PRIMARY KEY, jobs_json TEXT NOT NULL)",
+    );
+  }
 
   /** The jobs of these boards; a failed board is reported, not thrown. */
   async jobs(boards: readonly string[]): Promise<BoardJobs> {
@@ -92,13 +96,20 @@ export class GreenhouseBoards {
     return probeBoard({ greenhouseApiUrl, fetchJson: this.fetchJson }, board, placeWords);
   }
 
-  private board(board: string): Promise<BoardJob[]> {
-    const cached = this.#cache.get(board);
-    if (cached !== undefined) return cached;
+  private async board(board: string): Promise<BoardJob[]> {
+    const row = this.cacheDb
+      .prepare("SELECT jobs_json FROM greenhouse_board_cache WHERE board = ?")
+      .get(board);
+    const cachedJson = row?.jobs_json;
+    if (typeof cachedJson === "string") {
+      const parsed: unknown = JSON.parse(cachedJson);
+      return BoardResponse.parse({ jobs: parsed }).jobs;
+    }
     const url = `${this.settings.greenhouseApiUrl}/v1/boards/${encodeURIComponent(board)}/jobs?content=true`;
-    const pending = this.fetchJson(url).then((body) => BoardResponse.parse(body).jobs);
-    pending.catch(() => this.#cache.delete(board));
-    this.#cache.set(board, pending);
-    return pending;
+    const jobs = BoardResponse.parse(await this.fetchJson(url)).jobs;
+    this.cacheDb
+      .prepare("INSERT OR REPLACE INTO greenhouse_board_cache (board, jobs_json) VALUES (?, ?)")
+      .run(board, JSON.stringify(jobs));
+    return jobs;
   }
 }

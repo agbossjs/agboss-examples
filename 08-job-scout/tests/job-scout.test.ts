@@ -1,16 +1,23 @@
 import { testUnit } from "@agboss/core/testing";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { htmlToText } from "../src/helpers/boards.helper.js";
 import { matchScore } from "../src/helpers/greenhouse.helper.js";
 import { MAX_RESUME_CHARS } from "../src/helpers/resume.helper.js";
 import { ReadResume } from "../src/tools/read-resume.tool.js";
 import { ResumeReader } from "../src/services/resume-reader.service.js";
 
+const folders: string[] = [];
+afterAll(async () => {
+  await Promise.all(folders.splice(0).map((folder) => rm(folder, { recursive: true, force: true })));
+});
+
 async function fileWith(name: string, content: string | Uint8Array): Promise<string> {
-  const path = join(await mkdtemp(join(tmpdir(), "resume-")), name);
+  const folder = await mkdtemp(join(tmpdir(), "resume-"));
+  folders.push(folder);
+  const path = join(folder, name);
   await writeFile(path, content);
   return path;
 }

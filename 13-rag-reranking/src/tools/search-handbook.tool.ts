@@ -8,7 +8,7 @@ import { HandbookRag } from "../rag/handbook.rag.js";
   description: "Searches the engineering handbook",
   input: RagQueryDto,
   output: RagSearchResultsDto,
-  readOnly: true,
+  effect: "read-only",
   deps: [HandbookRag],
 })
 export class SearchHandbookTool {

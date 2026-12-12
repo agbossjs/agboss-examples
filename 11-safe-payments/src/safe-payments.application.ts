@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { hours } from "@agboss/core/units";
 import { PaymentsApplicationDailyBudget } from "./budgets/application-daily.budget.js";
 import { PaymentsExecutionBudget } from "./budgets/execution.budget.js";
 import { PaymentsTenantDailyBudget } from "./budgets/tenant-daily.budget.js";
@@ -56,6 +57,10 @@ export const SAFE_PAYMENTS_CHANNELS = [ApprovalInboxChannel, AwaitedOutcomeChann
   version: "1.0.0",
   storage: SafePaymentsDatabaseStorage, // with the idempotency secret: agbossjs/agboss#825, business-key fingerprints
   modelProvider: OpenRouterModelProvider,
+  defaults: {
+    models: { maxTokens: 2048 },
+    actions: { timeout: hours(24) },
+  },
   channels: SAFE_PAYMENTS_CHANNELS,
   workflows: SAFE_PAYMENTS_WORKFLOWS,
   budgets: SAFE_PAYMENTS_BUDGETS,

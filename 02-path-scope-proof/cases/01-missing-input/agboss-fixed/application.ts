@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { SuiteAppBudget } from "../../../src/budgets/suite-app.budget.js";
 import { SuiteExecBudget } from "../../../src/budgets/suite-exec.budget.js";
 import { SuiteTenantBudget } from "../../../src/budgets/suite-tenant.budget.js";
@@ -22,5 +23,6 @@ export { MissingInputFixedWorkflow } from "../../../src/workflows/missing-input-
   workflows: [MissingInputFixedWorkflow],
   storage: PathScopeProofDatabaseStorage,
   budgets: [SuiteAppBudget, SuiteTenantBudget, SuiteExecBudget],
+  defaults: { actions: { timeout: seconds(5) } },
 })
 export class MissingInputFixedApplication {}

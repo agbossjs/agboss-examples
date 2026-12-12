@@ -32,9 +32,10 @@ const breaker = CircuitBreakerPolicy.fixed({
     baseUrl: env("OPENROUTER_BASE_URL", { default: "https://openrouter.ai/api/v1" }),
   }),
   timeout: minutes(2),
+  maxStreamDuration: minutes(5),
   // OpenRouter returns each call's cost
   cost: ModelCost.fromResponse(),
-  reasoning: Reasoning.modelDecides(),
+  reasoning: Reasoning.off(),
   // short prompts, one call per step: nothing worth caching
   promptCaching: PromptCaching.off(),
   retryPolicy: RetryPolicy.exponential({

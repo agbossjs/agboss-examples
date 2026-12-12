@@ -5,6 +5,7 @@ import { ChunkTaskDto } from "../dto/chunk-task.dto.js";
 @Action({
   name: "partition-batch-action",
   description: "Partitions a batch job into discrete chunk tasks",
+  effect: "read-only",
   input: { request: BatchJobRequestDto },
   output: listOf(ChunkTaskDto),
 })

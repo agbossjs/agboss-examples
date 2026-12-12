@@ -1,4 +1,5 @@
 import { Application } from "@agboss/core";
+import { seconds } from "@agboss/core/units";
 import { SuiteAppBudget } from "../../../src/budgets/suite-app.budget.js";
 import { SuiteExecBudget } from "../../../src/budgets/suite-exec.budget.js";
 import { SuiteTenantBudget } from "../../../src/budgets/suite-tenant.budget.js";
@@ -25,5 +26,6 @@ export { OutdatedDataFixedWorkflow } from "../../../src/workflows/outdated-data-
   workflows: [OutdatedDataFixedWorkflow],
   storage: PathScopeProofDatabaseStorage,
   budgets: [SuiteAppBudget, SuiteTenantBudget, SuiteExecBudget],
+  defaults: { actions: { timeout: seconds(5) } },
 })
 export class OutdatedDataFixedApplication {}
