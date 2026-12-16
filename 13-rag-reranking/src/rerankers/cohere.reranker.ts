@@ -40,12 +40,13 @@ export class CohereReranker {
       },
       { abortSignal: options.signal },
     );
-    // each result names a candidate by its index: the core checks they are the candidates given
+    // each result names a candidate by its index: the core checks they are the candidates given —
+    // by the passage's id when it has one (agbossjs/agboss#1519), else by its source and text
     const results = response.results.flatMap(({ index, relevanceScore }) => {
       const candidate = candidates[index];
-      return candidate === undefined
-        ? []
-        : [{ source: candidate.source, text: candidate.text, score: relevanceScore }];
+      if (candidate === undefined) return [];
+      const { id, source, text } = candidate;
+      return [{ ...(id === undefined ? {} : { id }), source, text, score: relevanceScore }];
     });
     const searchUnits = response.meta?.billedUnits?.searchUnits ?? 1;
     return { results, costUsd: usd(searchUnits * USD_PER_SEARCH_UNIT) };

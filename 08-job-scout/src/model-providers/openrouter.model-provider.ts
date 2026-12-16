@@ -1,5 +1,5 @@
 import { env, secret } from "@agboss/core";
-import { CachedPart, CacheRetention, CircuitBreakerPolicy, DecisionsDriver, ModelCost, ModelFailure, ModelProvider, OpenRouterDriver, PromptCaching, QueueBalancingStrategy, RateLimitPolicy, Reasoning, RetryPolicy } from "@agboss/core/models";
+import { CircuitBreakerPolicy, DecisionsDriver, ModelCost, ModelFailure, ModelProvider, OpenRouterDriver, QueueBalancingStrategy, RateLimitPolicy, Reasoning, RetryPolicy } from "@agboss/core/models";
 import { minutes, seconds } from "@agboss/core/units";
 
 const breaker = CircuitBreakerPolicy.fixed({
@@ -13,7 +13,11 @@ const breaker = CircuitBreakerPolicy.fixed({
  * listed with `DecisionsModelProvider` (decision models: Jev, …; decisions only, no chat) in
  * `@Application({ providers })` (#266). Its key and base URL are references read once when the application
  * starts (`secret("OPENROUTER_API_KEY")`, `env("OPENROUTER_BASE_URL")`: a proxy or a stub); its rate limit is
- * OpenRouter's plan for the whole application — every instance shares it through the database storage.
+ * OpenRouter's plan for the whole application — every instance shares it through the database storage. It sets
+ * no `promptCaching`: the provider's default caches the system prompt, the tools and the history wherever the
+ * model supports it, and silently not where it does not (agbossjs/agboss#1313); an explicit
+ * `PromptCaching.on(...)` is a setting made on purpose, which the startup check refuses on a model whose
+ * listing offers no settable caching.
  */
 @ModelProvider({
   name: "openrouter-model-provider",
@@ -28,10 +32,6 @@ const breaker = CircuitBreakerPolicy.fixed({
   maxStreamDuration: minutes(5),
   cost: ModelCost.fromResponse(),
   reasoning: Reasoning.off(),
-  promptCaching: PromptCaching.on({
-    retention: CacheRetention.FiveMinutes,
-    cachedParts: [CachedPart.SystemPrompt, CachedPart.Tools, CachedPart.History],
-  }),
   retryPolicy: RetryPolicy.exponential({
     maxAttempts: 3,
     initialDelay: seconds(1),

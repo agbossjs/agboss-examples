@@ -34,7 +34,8 @@ describe("company notes (knowledge base)", () => {
       query: "Why is Fireblocks a fit for a backend engineer?",
     });
 
-    if (output.kind !== "ok") throw new Error(`the search failed: ${output.message}`);
+    if (output.kind !== "ok")
+      throw new Error(`the search failed: ${output.kind === "refused" ? output.reason : output.message}`);
     expect(output.value.results[0]?.source).toBe("fireblocks.md");
     expect(output.value.results.map((result) => result.source)).not.toContain("readme.md");
   });
