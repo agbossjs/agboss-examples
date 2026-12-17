@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: 1a. Checkout agboss-examples
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 1b. Resolve & verify pinned framework SHA
         id: pin
@@ -47,7 +47,7 @@ jobs:
           echo "Resolved framework_sha=$TARGET_SHA"
 
       - name: 1c. Checkout agbossjs/agboss at exact pinned SHA (no fallback to main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: agbossjs/agboss
           ref: ${{ steps.pin.outputs.framework_sha }}
@@ -58,7 +58,7 @@ jobs:
         run: echo "sha=$(node -p "require('./.agboss-version.json').postgres.sha")" >> "$GITHUB_OUTPUT"
 
       - name: Checkout agbossjs/postgres at its pinned SHA (packed with the core until it is on npm)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: agbossjs/postgres
           ref: ${{ steps.postgres-pin.outputs.sha }}
@@ -69,7 +69,7 @@ jobs:
         run: echo "sha=$(node -p "require('./.agboss-version.json').mongodb.sha")" >> "$GITHUB_OUTPUT"
 
       - name: Checkout agbossjs/mongodb at its pinned SHA (packed with the core until it is on npm)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: agbossjs/mongodb
           ref: ${{ steps.mongodb-pin.outputs.sha }}
@@ -80,7 +80,7 @@ jobs:
         run: echo "sha=$(node -p "require('./.agboss-version.json').redis.sha")" >> "$GITHUB_OUTPUT"
 
       - name: Checkout agbossjs/redis at its pinned SHA (packed with the core until it is on npm)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: agbossjs/redis
           ref: ${{ steps.redis-pin.outputs.sha }}
@@ -97,7 +97,7 @@ jobs:
           fi
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "npm"
@@ -193,7 +193,7 @@ jobs:
 
       - name: 12. Upload release proof artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agboss-release-proof-${{ steps.pin.outputs.framework_sha }}
           include-hidden-files: true
