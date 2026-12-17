@@ -37,7 +37,7 @@ jobs:
       KIND_VERSION: v0.33.0
       KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Resolve the pins
         id: pin
@@ -47,19 +47,19 @@ jobs:
           echo "framework_sha=$TARGET" >> "$GITHUB_OUTPUT"
           echo "postgres_sha=$(node -p "require('./.agboss-version.json').postgres.sha")" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: agbossjs/agboss
           ref: ${{ steps.pin.outputs.framework_sha }}
           path: .agboss-source
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: agbossjs/postgres
           ref: ${{ steps.pin.outputs.postgres_sha }}
           path: .agboss-postgres-source
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "npm"
@@ -104,7 +104,7 @@ jobs:
 
       - name: The run's record
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: kubernetes-run
           path: 14-kubernetes-postgres-scaling/.artifacts/kubernetes-run.json
