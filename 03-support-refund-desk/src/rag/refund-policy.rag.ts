@@ -1,4 +1,11 @@
-import { Rag, RagScope, RagSource, type RagRetrieval, type RagRetrieveOptions } from "@agboss/core/rag";
+import {
+  Rag,
+  RagScope,
+  RagSource,
+  type RagDeleteOptions,
+  type RagRetrieval,
+  type RagRetrieveOptions,
+} from "@agboss/core/rag";
 import { RefundPolicyRetriever } from "../retrievers/refund-policy.retriever.js";
 import { getActivePolicyVersion, setActivePolicyVersion } from "../services/in-memory-knowledge-index.service.js";
 
@@ -23,5 +30,15 @@ export class RefundPolicyRag extends RagSource {
 
   protected override retrieve(query: string, options: RagRetrieveOptions): Promise<RagRetrieval> {
     return this.retriever.retrieve(query, options);
+  }
+
+  /**
+   * A tenant's erasure (agbossjs/agboss#1471, #1519): a `RagScope.Tenant` source has one scope per
+   * tenant, its id the tenant's — so `scopeId` absent or the tenant's own erases the tenant's whole
+   * policy, and any other `scopeId` names no scope of this source: nothing goes.
+   */
+  protected override deleteScope(options: RagDeleteOptions): number {
+    if (options.scopeId !== undefined && options.scopeId !== options.tenantId) return 0;
+    return this.retriever.deleteTenant(options.tenantId);
   }
 }

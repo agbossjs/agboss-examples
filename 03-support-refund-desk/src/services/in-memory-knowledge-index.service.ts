@@ -41,6 +41,8 @@ export interface IndexedPolicyChunk {
 }
 
 export interface ScoredPolicyChunk {
+  /** The passage's id in the index, `${source}#${chunkIndex}` (agbossjs/agboss#1519): stable across re-indexes of the same document. */
+  readonly id: string;
   readonly policyId: string;
   readonly text: string;
   readonly source: string;
@@ -98,6 +100,9 @@ function parseMarkdownSections(
   });
 }
 
+/** The id of a document's `chunkIndex`-th passage, as every RAG source names it (agbossjs/agboss#1519). */
+const passageIdOf = (source: string, chunkIndex: number): string => `${source}#${String(chunkIndex)}`;
+
 /** The tenant whose refund policy the fixtures are (the demo's, the scenarios' and the evals'). */
 export const POLICY_TENANT = "acme";
 
@@ -125,35 +130,55 @@ export class InMemoryKnowledgeIndexService {
         policy_id TEXT NOT NULL,
         title TEXT NOT NULL,
         text TEXT NOT NULL,
-        source TEXT NOT NULL
+        source TEXT NOT NULL,
+        chunk_index INTEGER NOT NULL
       );
     `);
-    const insert = this.#db.prepare(
-      `INSERT INTO tenant_chunks (tenant_id, version, ord, policy_id, title, text, source)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    );
+    const insert = this.#insert();
+    // each section of a policy file is a document of its own (its source cites the section): its one passage is chunk 0
     parseMarkdownSections(CURRENT_POLICY_MD, "refund-policy-current.md", "current").forEach(
       (chunk, ord) => {
-        insert.run(POLICY_TENANT, "current", ord, chunk.policyId, chunk.title, chunk.text, chunk.source);
+        insert.run(POLICY_TENANT, "current", ord, chunk.policyId, chunk.title, chunk.text, chunk.source, 0);
       },
     );
     parseMarkdownSections(OLD_POLICY_MD, "refund-policy-old.md", "old").forEach((chunk, ord) => {
-      insert.run(POLICY_TENANT, "old", ord, chunk.policyId, chunk.title, chunk.text, chunk.source);
+      insert.run(POLICY_TENANT, "old", ord, chunk.policyId, chunk.title, chunk.text, chunk.source, 0);
     });
+  }
+
+  #insert() {
+    return this.#db.prepare(
+      `INSERT INTO tenant_chunks (tenant_id, version, ord, policy_id, title, text, source, chunk_index)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
   }
 
   /** Makes `documents` the whole knowledge base of `tenantId` (both versions), replacing its old one. */
   replaceDocuments(tenantId: string, documents: readonly PolicyDocument[]): void {
-    this.#db.prepare("DELETE FROM tenant_chunks WHERE tenant_id = ?").run(tenantId);
-    const insert = this.#db.prepare(
-      `INSERT INTO tenant_chunks (tenant_id, version, ord, policy_id, title, text, source)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    );
-    for (const version of ["current", "old"] as const) {
-      documents.forEach((doc, ord) => {
-        insert.run(tenantId, version, ord, doc.source, doc.source, doc.text, doc.source);
-      });
+    this.#db.exec("BEGIN");
+    try {
+      this.#db.prepare("DELETE FROM tenant_chunks WHERE tenant_id = ?").run(tenantId);
+      const insert = this.#insert();
+      for (const version of ["current", "old"] as const) {
+        // a document is one passage: its chunk 0
+        documents.forEach((doc, ord) => {
+          insert.run(tenantId, version, ord, doc.source, doc.source, doc.text, doc.source, 0);
+        });
+      }
+      this.#db.exec("COMMIT");
+    } catch (error) {
+      this.#db.exec("ROLLBACK");
+      throw error;
     }
+  }
+
+  /**
+   * Erases the tenant's whole knowledge base, every policy version of it (agbossjs/agboss#1471): how
+   * many passages went. Another tenant's passages stay.
+   */
+  deleteTenant(tenantId: string): number {
+    const { changes } = this.#db.prepare("DELETE FROM tenant_chunks WHERE tenant_id = ?").run(tenantId);
+    return Number(changes);
   }
 
   search(
@@ -167,7 +192,7 @@ export class InMemoryKnowledgeIndexService {
     const version = options.version ?? getActivePolicyVersion();
     const rows = this.#db
       .prepare(
-        `SELECT policy_id, title, text, source
+        `SELECT policy_id, title, text, source, chunk_index
          FROM tenant_chunks
          WHERE tenant_id = ? AND version = ?
          ORDER BY ord ASC`,
@@ -177,14 +202,17 @@ export class InMemoryKnowledgeIndexService {
       title: string;
       text: string;
       source: string;
+      chunk_index: number;
     }[];
-    const corpus = rows.map((row) =>
-      hydrateChunk(row.policy_id, row.title, row.text, row.source, version),
-    );
+    const corpus = rows.map((row) => ({
+      ...hydrateChunk(row.policy_id, row.title, row.text, row.source, version),
+      id: passageIdOf(row.source, row.chunk_index),
+    }));
     const queryTokens = [...new Set(tokenize(query))];
 
     if (queryTokens.length === 0) {
       return corpus.slice(0, options.topK).map((chunk) => ({
+        id: chunk.id,
         policyId: chunk.policyId,
         text: chunk.text,
         source: chunk.source,
@@ -219,6 +247,7 @@ export class InMemoryKnowledgeIndexService {
 
     const maxScore = Math.max(...rawScored.map((item) => item.rawScore), 1);
     return rawScored.slice(0, options.topK).map(({ doc, rawScore }) => ({
+      id: doc.id,
       policyId: doc.policyId,
       text: doc.text,
       source: doc.source,

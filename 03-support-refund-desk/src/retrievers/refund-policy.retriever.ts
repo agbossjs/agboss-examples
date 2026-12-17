@@ -26,11 +26,17 @@ export class RefundPolicyRetriever {
       const ranked = this.index.search(query, { topK: options.topK, tenantId: options.tenantId });
       return {
         results: ranked.map((chunk) => ({
+          id: chunk.id,
           text: chunk.text,
           source: chunk.source,
           score: chunk.score,
         })),
       };
     });
+  }
+
+  /** Erases the tenant's refund policy knowledge base (agbossjs/agboss#1471): how many passages went. */
+  deleteTenant(tenantId: string): number {
+    return this.index.deleteTenant(tenantId);
   }
 }

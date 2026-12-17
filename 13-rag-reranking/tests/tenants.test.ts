@@ -4,7 +4,14 @@
  * tenant ids, re-index, topK, the signal, the cost — on an in-memory connector of the handbook's shape.
  */
 import { ragSourceContract, type RagContractDocument } from "@agboss/core/testing/contracts";
-import { RagScope, RagSource, type RagIndexOptions, type RagRetrieval, type RagRetrieveOptions } from "@agboss/core/rag";
+import {
+  RagScope,
+  RagSource,
+  type RagDeleteOptions,
+  type RagIndexOptions,
+  type RagRetrieval,
+  type RagRetrieveOptions,
+} from "@agboss/core/rag";
 import { usd } from "@agboss/core/units";
 import { CohereClientV2 } from "cohere-ai";
 import { afterAll, expect } from "vitest";
@@ -18,7 +25,10 @@ afterAll(() => {
   expect(stub.calls.length).toBeGreaterThan(5);
 });
 
-/** A tenant-scoped knowledge base in memory: each tenant's documents, indexed on `index`. */
+/**
+ * A tenant-scoped knowledge base in memory: each tenant's documents, indexed on `index` — each document one
+ * passage, its id `${source}#0` (agbossjs/agboss#1519); `deleteScope` erases a tenant's documents (#1471).
+ */
 class TenantDocuments extends RagSource {
   readonly sources = new Map<string, readonly RagContractDocument[]>();
   private readonly indexed = new Map<string, readonly RagContractDocument[]>();
@@ -35,7 +45,19 @@ class TenantDocuments extends RagSource {
     signal.throwIfAborted();
     const words = query.toLowerCase().split(/\W+/u).filter((w) => w.length > 2);
     const hits = (this.indexed.get(scopeId ?? "") ?? []).filter((d) => words.some((w) => d.text.toLowerCase().includes(w)));
-    return Promise.resolve({ results: hits.slice(0, topK), costUsd: usd(0) });
+    return Promise.resolve({
+      results: hits.slice(0, topK).map((document) => ({ ...document, id: `${document.source}#0` })),
+      costUsd: usd(0),
+    });
+  }
+
+  /** A `RagScope.Tenant` source has one scope per tenant, its id the tenant's: any other `scopeId` names none here. */
+  protected override deleteScope({ tenantId, scopeId }: RagDeleteOptions): Promise<number> {
+    if (scopeId !== undefined && scopeId !== tenantId) return Promise.resolve(0);
+    const deleted = this.indexed.get(tenantId)?.length ?? 0;
+    this.sources.delete(tenantId);
+    this.indexed.delete(tenantId);
+    return Promise.resolve(deleted);
   }
 }
 
