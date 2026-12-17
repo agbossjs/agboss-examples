@@ -54,10 +54,16 @@ describe("a call is cancelled, or times out", () => {
     const hang = fakeCli([], "hang");
     process.env.AGBOSS_CODEX_BINARY = hang.binary;
     const provider = new CodexCliModelProvider(new MemoryLogger(), new RealClock());
-    const timedOut = await provider.complete(request({ signal: AbortSignal.timeout(2500) })).catch((e: unknown) => e);
-    expect(timedOut).toBeInstanceOf(Error);
-    const { pid, grandchild } = hang.calls()[0] ?? {};
+    // The attempt's deadline, as the framework passes it: an abort whose reason is a TimeoutError. It fires
+    // once the CLI tree is running, not at a fixed wall-clock moment: a loaded machine may start the
+    // process later than any fixed timeout.
+    const deadline = new AbortController();
+    const settled = provider.complete(request({ signal: deadline.signal })).catch((e: unknown) => e);
+    await until(() => hang.calls().some((call) => call.grandchild !== undefined));
+    const { pid, grandchild } = hang.calls().find((call) => call.grandchild !== undefined) ?? {};
     expect(pid && grandchild).toBeTruthy(); // it had started before the timeout
+    deadline.abort(new DOMException("The operation was aborted due to timeout", "TimeoutError"));
+    expect(await settled).toBeInstanceOf(Error);
     await until(() => !alive(pid ?? 0) && !alive(grandchild ?? 0));
     expect(alive(pid ?? 0)).toBe(false);
     expect(alive(grandchild ?? 0)).toBe(false);

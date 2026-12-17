@@ -1,6 +1,6 @@
 {
   "name": "travel-booking-saga",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "description": "AGBoss P0 Proof — Transaction compensation, interruption, SQLite recovery, idempotency, 2-of-3 quorum, and closed approval messages (onPauseClosed)",
   "type": "module",

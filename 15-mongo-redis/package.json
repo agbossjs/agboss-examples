@@ -1,6 +1,6 @@
 {
   "name": "mongo-redis",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
@@ -21,8 +21,8 @@
   },
   "dependencies": {
     "@agboss/core": "^0.1.3",
-    "@agboss/mongodb": "^0.1.2",
-    "@agboss/redis": "^0.1.2"
+    "@agboss/mongodb": "^0.1.3",
+    "@agboss/redis": "^0.1.3"
   },
   "devDependencies": {
     "@agboss/cli": "^0.1.3",
