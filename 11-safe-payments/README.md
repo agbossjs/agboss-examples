@@ -274,5 +274,6 @@ rm -f signers.jsonl          # (or `npx agboss signers reset` once available)
   webhook, verified for one tenant, only updates an existing order of that tenant: an event that
   names another tenant's order changes nothing ([`tests/tenancy.test.ts`](./tests/tenancy.test.ts)).
 - **Real processes:** PS2 and PS5 also run on two `node` processes on one SQLite file, the first
-  `SIGKILL`ed, the second's own recovery sweep finishing the order on real time. PostgreSQL and
+  `SIGKILL`ed, the second's own recovery sweep finishing the order. The pods' clock runs six times faster than
+  real time (`scenarios/processes/pod-clock.ts`), so the 30 s lease ends after 5 s. PostgreSQL and
   several machines are proven by the core's fault suite and agbossjs/postgres, not here.

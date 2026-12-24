@@ -11,6 +11,7 @@ import { SAFE_PAYMENTS_BUDGETS } from "../../src/safe-payments.application.js";
 import { OnCallLogService } from "../../src/services/on-call-log.service.js";
 import { SafePaymentsDatabaseStorage } from "../../src/storages/safe-payments.database-storage.js";
 import { CheckoutWorkflow } from "../../src/workflows/checkout/checkout.workflow.js";
+import { PodClock } from "./pod-clock.js";
 
 /**
  * The shop's bookings of a pod, with one seam: before the booking `POD_HOLD_EFFECT` names, the pod
@@ -31,7 +32,7 @@ export class PodOrderBookService extends OrderBookService {
   }
 }
 
-/** The application as one pod runs it: the checkout on the same stores, the pod's fenced effects. */
+/** The application as one pod runs it: the checkout on the same stores, the pod's fenced effects and faster clock. */
 @Application({
   name: "safe-payments-application",
   version: "1.0.0",
@@ -44,7 +45,7 @@ export class PodOrderBookService extends OrderBookService {
   channels: [ApprovalInboxChannel, AwaitedOutcomeChannel],
   workflows: [CheckoutWorkflow],
   budgets: SAFE_PAYMENTS_BUDGETS,
-  providers: [OpenRouterModelProvider, RightPaymentOperations, OnCallLogService, PodOrderBookService],
+  providers: [PodClock, OpenRouterModelProvider, RightPaymentOperations, OnCallLogService, PodOrderBookService],
 })
 export class PodApplication {}
 

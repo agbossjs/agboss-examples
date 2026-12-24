@@ -6,7 +6,7 @@ import { PodApplication } from "./pod.application.js";
 /**
  * One pod of the real-process scenarios (PS2, PS5): the application on the shared SQLite file
  * (`SQLITE_PATH`), told over IPC what to execute. Its recovery sweep runs by itself,
- * on real time — a lease of 30 s, a sweep every 30 s.
+ * on the pod's clock (`PodClock`) — a lease of 30 s and a sweep every 30 s, in 5 s of real time each.
  */
 const app = await createApp(PodApplication);
 process.on("message", (message: { readonly execute?: CheckoutRequestDto }) => {

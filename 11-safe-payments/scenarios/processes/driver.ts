@@ -50,7 +50,7 @@ function orderRowOf(path: string, orderId: string): { status: string; heldCents:
   }
 }
 
-/** Real time: a lease (30 s), a sweep (30 s), the start of a pod — and a margin. */
+/** Real time, for a pod that never recovers: the lease and the sweep take 10 s of it (`PodClock`), the rest is margin. */
 const RECOVERY_BOUND = 150_000;
 
 /**
@@ -68,6 +68,7 @@ export async function onRealProcesses(stub: StubGateway, kind: "ps2" | "ps5"): P
     SQLITE_PATH: sqlitePath,
     STUB_GATEWAY_URL: stub.baseUrl,
     STUB_WEBHOOK_SECRET: stub.webhookSecret,
+    POD_CLOCK_START: String(Date.now()),
   };
   const order = orderOf(`${kind}-process-order`, 2500);
   const first = podOf({ ...env, ...(kind === "ps2" ? { POD_HOLD_EFFECT: "book-charge" } : {}) });

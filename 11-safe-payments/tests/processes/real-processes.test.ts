@@ -8,8 +8,9 @@ const RIGHT = { charges: 1, lost: 0, orderStatus: "paid" } as const;
 
 /**
  * PS2 and PS5 on real processes, `SIGKILL`ed (the in-process runs freeze a holder instead): two
- * `node` processes on one SQLite file; the second's recovery sweep — real time, a 30 s lease and a
- * 30 s sweep — finishes the order with one charge in the stub's records.
+ * `node` processes on one SQLite file; the second's recovery sweep — a 30 s lease and a 30 s sweep on
+ * the pods' clock, six times faster than real time — finishes the order with one charge in the stub's
+ * records.
  */
 describe("real processes, SIGKILL", () => {
   for (const kind of ["ps2", "ps5"] as const)
