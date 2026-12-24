@@ -15,7 +15,7 @@ jobs:
   verify-packed-rc:
     name: Full P0 + P1 Packed Tarball Verification (Node 24)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: 1a. Checkout agboss-examples
         uses: actions/checkout@v4
